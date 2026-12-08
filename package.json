@@ -1,0 +1,15 @@
+{
+  "name": "resto_qr_web",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.mjs",
+    "optimize:images": "node scripts/optimize-images.mjs"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
+}
