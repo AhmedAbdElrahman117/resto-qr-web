@@ -68,6 +68,7 @@
         ...item,
         price: revertedPrice,
         oldPrice: null,
+        discountPercent: null,
         expiresAt: null,
         isOffer: false
       };
@@ -586,9 +587,24 @@
     const parsedDiscount = !isDiscountExpired && row.discount
       ? Number.parseFloat(String(row.discount).replace(/[^0-9.]/g, ""))
       : NaN;
+    const parsedDiscountPercent = !isDiscountExpired && row.discount_percent
+      ? Number.parseFloat(String(row.discount_percent).replace(/[^0-9.]/g, ""))
+      : NaN;
     const hasDiscountPrice = Number.isFinite(parsedDiscount) && parsedDiscount > 0 && parsedDiscount < basePrice;
-    const price = hasDiscountPrice ? parsedDiscount : basePrice;
-    const oldPrice = hasDiscountPrice ? basePrice : null;
+    const hasDiscountPercent = Number.isFinite(parsedDiscountPercent) && parsedDiscountPercent > 0 && parsedDiscountPercent < 100;
+
+    let price = basePrice;
+    let oldPrice = null;
+    let discountPercent = null;
+    if (hasDiscountPrice) {
+      price = parsedDiscount;
+      oldPrice = basePrice;
+      discountPercent = Math.max(1, Math.min(99, Math.round(((basePrice - parsedDiscount) / basePrice) * 100)));
+    } else if (hasDiscountPercent && basePrice > 0) {
+      oldPrice = basePrice;
+      price = Math.round((basePrice * (1 - parsedDiscountPercent / 100) + Number.EPSILON) * 100) / 100;
+      discountPercent = Math.max(1, Math.min(99, Math.round(parsedDiscountPercent)));
+    }
 
     const name = typeof row.name === "string" && row.name.trim() ? row.name.trim() : "Dish";
     const imageUrl = Array.isArray(row.image_urls) && row.image_urls.length > 0 && row.image_urls[0]
@@ -608,11 +624,12 @@
       category: row.category_id || "all",
       price,
       oldPrice,
+      discountPercent,
       createdAt: row.created_at || new Date().toISOString(),
       expiresAt: !isDiscountExpired && row.expires_at ? row.expires_at : null,
       imageUrl,
       imageAlt: name,
-      isOffer: Boolean(hasDiscountPrice || (!isDiscountExpired && (row.discount || row.discount_percent))),
+      isOffer: Boolean(hasDiscountPrice || hasDiscountPercent),
       details: {
         categoryLabel,
         prepTimeMinutes: { min: 10, max: 15 },
@@ -648,9 +665,10 @@
 
     const oldPrice = linkedTotal > price
       ? Math.round((linkedTotal + Number.EPSILON) * 100) / 100
-      : price > 0
-        ? Math.round(((price * 1.25) + Number.EPSILON) * 100) / 100
-        : null;
+      : null;
+    const discountPercent = oldPrice && oldPrice > price
+      ? Math.max(1, Math.min(99, Math.round(((oldPrice - price) / oldPrice) * 100)))
+      : null;
 
     const name = typeof row.name === "string" && row.name.trim() ? row.name.trim() : "Special Offer";
     const imageUrl = typeof row.image_url === "string" && row.image_url.trim()
@@ -668,6 +686,7 @@
       category: "offers",
       price,
       oldPrice,
+      discountPercent,
       createdAt: row.created_at || new Date().toISOString(),
       startsAt: row.starts_at || null,
       endsAt: row.ends_at || null,
@@ -697,11 +716,15 @@
     const userName = typeof row.user_name === "string" && row.user_name.trim()
       ? row.user_name.trim()
       : "Anonymous";
+    const userPhone = typeof row.user_phone === "string" && row.user_phone.trim()
+      ? row.user_phone.trim()
+      : null;
 
     return {
       id: String(row.id),
       restaurantId: row.restaurant_id,
       userName,
+      userPhone,
       rating,
       comment: typeof row.comment === "string" ? row.comment.trim() : "",
       createdAt: row.created_at || new Date().toISOString(),
@@ -1788,10 +1811,10 @@
     return result;
   }
 
-  // TODO: use the login credentials if user is logged in
   async function submitRestaurantComment({
     restaurantId,
     userName,
+    userPhone = null,
     guestId = null,
     rating,
     comment,
@@ -1804,7 +1827,8 @@
       p_comment: String(comment || "").trim() || null,
       p_rating: Number(rating),
       p_user_name: String(userName || "").trim() || null,
-      p_guest_id: guestId || null
+      p_guest_id: guestId || null,
+      p_user_phone: String(userPhone || "").trim() || null
     };
 
     const { data: rows } = await fetchSupabaseJson(endpoint, {

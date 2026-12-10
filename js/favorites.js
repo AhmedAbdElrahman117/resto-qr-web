@@ -782,6 +782,15 @@ function createFavoriteDishCard(dish) {
   image.alt = dish.title;
   image.loading = "lazy";
   media.append(image);
+  if (Number.isFinite(dish.oldPrice) && dish.oldPrice > dish.price && dish.oldPrice > 0) {
+    const favPct = Math.max(1, Math.min(99, Math.round(((dish.oldPrice - dish.price) / dish.oldPrice) * 100)));
+    const ribbon = document.createElement("span");
+    ribbon.className = "discount-ribbon";
+    ribbon.dir = "ltr";
+    ribbon.textContent = `-${favPct}% OFF`;
+    ribbon.setAttribute("aria-label", `${favPct}% discount`);
+    media.append(ribbon);
+  }
 
   const headerRow = document.createElement("div");
   headerRow.className = "favorites-card-header";

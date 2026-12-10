@@ -1611,6 +1611,7 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
 }
 
 .food-detail-media-inner {
+  position: relative;
   overflow: hidden;
   border-radius: 12px;
 }
@@ -7460,9 +7461,10 @@ html[data-theme="dark"] .favorites-card:hover {
 }
 
 .favorites-dish-old-price {
-  color: var(--ink-muted);
+  color: var(--subtle);
   font: 500 12px/16px "Red Hat Mono", monospace;
   text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
 }
 
 .favorites-dish-price {
@@ -8926,5 +8928,85 @@ html[data-theme="dark"] #menu-page .menu-list-card:not(.menu-card-shimmer):hover
 
   :root .profile-save-btn {
     flex: 1 1 auto;
+  }
+}
+
+/* ==========================================================================
+   Discount & Offer Red Corner Ribbon Badge
+   ========================================================================== */
+
+.discount-ribbon {
+  position: absolute;
+  top: 16px;
+  left: -34px;
+  z-index: 2;
+  width: 124px;
+  padding: 4px 0;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 55%, #b91c1c 100%);
+  color: #ffffff;
+  font: 700 11px/14px "Red Hat Mono", "Instrument Sans", sans-serif;
+  letter-spacing: 0.45px;
+  text-align: center;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid rgba(255, 255, 255, 0.32);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.42);
+  transform: rotate(-45deg);
+  pointer-events: none;
+  user-select: none;
+}
+
+[dir="rtl"] .discount-ribbon {
+  left: auto;
+  right: -34px;
+  transform: rotate(45deg);
+}
+
+.discount-ribbon.is-compact {
+  top: 11px;
+  left: -29px;
+  width: 92px;
+  padding: 2px 0;
+  font-size: 10px;
+  line-height: 13px;
+  letter-spacing: 0.25px;
+  box-shadow: 0 3px 8px rgba(185, 28, 28, 0.38);
+}
+
+[dir="rtl"] .discount-ribbon.is-compact {
+  left: auto;
+  right: -29px;
+}
+
+.discount-ribbon.is-detail {
+  top: 22px;
+  left: -40px;
+  width: 152px;
+  padding: 6px 0;
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: 0.55px;
+  box-shadow: 0 6px 16px rgba(185, 28, 28, 0.45);
+}
+
+[dir="rtl"] .discount-ribbon.is-detail {
+  left: auto;
+  right: -40px;
+}
+
+@media (max-width: 767px) {
+  .discount-ribbon.is-compact {
+    top: 9px;
+    left: -26px;
+    width: 82px;
+    padding: 2px 0;
+    font-size: 9px;
+    line-height: 12px;
+  }
+
+  [dir="rtl"] .discount-ribbon.is-compact {
+    left: auto;
+    right: -26px;
   }
 }

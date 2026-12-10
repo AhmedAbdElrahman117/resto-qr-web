@@ -88,6 +88,32 @@ function createMenuCartControl(item, menuData, quantity) {
   return controls;
 }
 
+function getItemDiscountPercent(item) {
+  if (!item) {
+    return null;
+  }
+  const explicit = Number(item.discountPercent);
+  if (Number.isFinite(explicit) && explicit >= 1 && explicit < 100) {
+    return Math.round(explicit);
+  }
+  const price = Number(item.price);
+  const oldPrice = Number(item.oldPrice);
+  if (Number.isFinite(oldPrice) && Number.isFinite(price) && oldPrice > price && oldPrice > 0) {
+    return Math.max(1, Math.min(99, Math.round(((oldPrice - price) / oldPrice) * 100)));
+  }
+  return null;
+}
+
+function createDiscountRibbon(percent, { compact = false, detail = false } = {}) {
+  const ribbon = document.createElement("span");
+  ribbon.className = "discount-ribbon" + (compact ? " is-compact" : "") + (detail ? " is-detail" : "");
+  ribbon.dir = "ltr";
+  const label = compact ? `-${percent}%` : `-${percent}% OFF`;
+  ribbon.textContent = label;
+  ribbon.setAttribute("aria-label", `${percent}% discount`);
+  return ribbon;
+}
+
 function createMenuItemCard(item, menuData) {
   const ui = uiStrings();
   const card = document.createElement("article");
@@ -103,6 +129,10 @@ function createMenuItemCard(item, menuData) {
   image.alt = item.imageAlt;
   image.loading = "lazy";
   media.append(image);
+  const discountPercent = getItemDiscountPercent(item);
+  if (discountPercent) {
+    media.append(createDiscountRibbon(discountPercent));
+  }
   if (typeof createCardFavoriteButton === "function") {
     media.append(createCardFavoriteButton({
       type: "item",
@@ -194,6 +224,10 @@ function createMenuListCard(item, menuData) {
   image.alt = item.imageAlt;
   image.loading = "lazy";
   media.append(image);
+  const listDiscountPercent = getItemDiscountPercent(item);
+  if (listDiscountPercent) {
+    media.append(createDiscountRibbon(listDiscountPercent, { compact: true }));
+  }
   if (typeof createCardFavoriteButton === "function") {
     media.append(createCardFavoriteButton({
       type: "item",
@@ -390,6 +424,7 @@ function handleMenuLiveExpiry() {
             ...item,
             price: revertedPrice,
             oldPrice: null,
+            discountPercent: null,
             expiresAt: null,
             isOffer: false
           });
@@ -433,6 +468,7 @@ function handleMenuLiveExpiry() {
       const item = activeFoodItem.menuItem;
       item.price = Number.isFinite(item.oldPrice) && item.oldPrice > 0 ? item.oldPrice : item.price;
       item.oldPrice = null;
+      item.discountPercent = null;
       item.expiresAt = null;
       item.isOffer = false;
       const dishPage = document.getElementById("food-detail-page");
@@ -522,6 +558,7 @@ function getActiveReviewIdentity() {
       return {
         id: user.id,
         name: user.fullName || user.firstName,
+        phone: user.phone || "",
         isGuest: Boolean(user.isGuest)
       };
     }
@@ -679,6 +716,17 @@ function renderFoodDetailPage(restaurantId, menuItemId) {
       ? window.RestoQRSupabase.optimizeImageUrl(menuItem.imageUrl, { width: 1080, height: 810, fit: "cover", quality: 84 })
       : menuItem.imageUrl;
   document.getElementById("food-detail-image").alt = menuItem.imageAlt;
+  const detailMediaInner = document.querySelector("#food-detail-page .food-detail-media-inner");
+  if (detailMediaInner) {
+    const existingRibbon = detailMediaInner.querySelector(".discount-ribbon");
+    if (existingRibbon) {
+      existingRibbon.remove();
+    }
+    const detailDiscountPercent = getItemDiscountPercent(menuItem);
+    if (detailDiscountPercent) {
+      detailMediaInner.append(createDiscountRibbon(detailDiscountPercent, { detail: true }));
+    }
+  }
   document.getElementById("food-detail-category").textContent =
     details ? details.categoryLabel : category ? category.label : menuItem.category;
   document.getElementById("food-detail-title").textContent = menuItem.name;
@@ -3269,6 +3317,7 @@ function bindMenuControls() {
         await window.RestoQRSupabase.submitRestaurantComment({
           restaurantId,
           userName: reviewer.name,
+          userPhone: reviewer.phone || null,
           guestId: reviewer.id,
           rating: selectedReviewRating,
           comment: commentText
