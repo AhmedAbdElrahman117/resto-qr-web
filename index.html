@@ -3,6 +3,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://kmzvxuzparxejoiawtoy.supabase.co; connect-src 'self' https://kmzvxuzparxejoiawtoy.supabase.co wss://kmzvxuzparxejoiawtoy.supabase.co; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="theme-color" content="#f6faff">
     <link rel="icon" type="image/svg+xml" href="assets/figma/icon-3.svg">
     <script src="js/head-init.js"></script>
@@ -11,13 +13,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500;600&family=Red+Hat+Text:wght@600;700&family=Material+Symbols+Outlined:wght,FILL@700,1&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/animejs@4.3.6/dist/bundles/anime.umd.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/lottie-web@5.13.0/build/player/lottie.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link rel="stylesheet" href="css/main.css?v=55">
+    <script defer src="js/vendor/anime.umd.min.js"></script>
+    <script defer src="js/vendor/lottie_light.min.js"></script>
+    <script defer src="js/vendor/supabase.umd.js"></script>
+    <link rel="stylesheet" href="css/main.css?v=56">
   </head>
-  <body class="min-h-screen antialiased app-state-active">
+  <body class="app-state-active">
     <main class="global-state-screen loading-screen" id="loading-screen" role="status" aria-live="polite">
       <div class="global-state-content">
         <div class="loading-animation" id="loading-animation" aria-hidden="true"></div>
@@ -973,7 +974,7 @@
             <div class="auth-field">
               <label class="auth-label" for="auth-reset-password" data-auth-i18n="newPasswordLabel">New password</label>
               <div class="auth-input-wrap">
-                <input class="auth-input auth-input-password" id="auth-reset-password" name="newPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Enter new password" data-auth-placeholder="newPasswordPlaceholder" required>
+                <input class="auth-input auth-input-password" id="auth-reset-password" name="newPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Enter new password" data-auth-placeholder="newPasswordPlaceholder" required>
                 <button class="auth-password-toggle" type="button" data-password-toggle="auth-reset-password" aria-label="Show new password" aria-pressed="false">
                   <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
                 </button>
@@ -983,7 +984,7 @@
             <div class="auth-field">
               <label class="auth-label" for="auth-reset-confirm" data-auth-i18n="confirmNewPasswordLabel">Confirm new password</label>
               <div class="auth-input-wrap">
-                <input class="auth-input auth-input-password" id="auth-reset-confirm" name="confirmNewPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Re-enter new password" data-auth-placeholder="confirmNewPasswordPlaceholder" required>
+                <input class="auth-input auth-input-password" id="auth-reset-confirm" name="confirmNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Re-enter new password" data-auth-placeholder="confirmNewPasswordPlaceholder" required>
                 <button class="auth-password-toggle" type="button" data-password-toggle="auth-reset-confirm" aria-label="Show confirm new password" aria-pressed="false">
                   <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
                 </button>
@@ -1274,13 +1275,13 @@
     </footer>
 
     <script defer src="js/landing-page.js?v=6"></script>
-    <script defer src="js/i18n.js?v=17"></script>
+    <script defer src="js/i18n.js?v=18"></script>
     <script defer src="js/state.js?v=2"></script>
     <script defer src="js/cache.js?v=2"></script>
     <script defer src="js/error-reporter.js?v=2"></script>
     <script defer src="js/enums.js?v=3"></script>
     <script defer src="js/analytics.js?v=3"></script>
-    <script defer src="js/supabase-client.js?v=24"></script>
+    <script defer src="js/supabase-client.js?v=25"></script>
     <script defer src="js/animations.js?v=9"></script>
     <script defer src="js/loading-animation-data.js"></script>
     <script defer src="js/app-state.js?v=4"></script>
@@ -1290,7 +1291,7 @@
     <script defer src="js/home-about.js?v=9"></script>
     <script defer src="js/directory.js?v=8"></script>
     <script defer src="js/menu.js?v=27"></script>
-    <script defer src="js/auth.js?v=27"></script>
+    <script defer src="js/auth.js?v=28"></script>
     <script defer src="js/app.js?v=18"></script>
   </body>
 </html>

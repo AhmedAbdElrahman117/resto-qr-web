@@ -52,8 +52,8 @@ function authStrings() {
     googleOauthNotice: "Google sign-in will be available once OAuth is connected.",
     errInvalidEmail: "Please enter a valid email address.",
     errShortPassword: "Please enter your password (at least 6 characters).",
-    errShortNewPassword: "New password must be at least 6 characters.",
-    errPasswordMin: "Password must be at least 6 characters.",
+    errShortNewPassword: "New Password must be at least 8 characters.",
+    errPasswordMin: "Password must be at least 8 characters.",
     errShortUsername: "Please enter a username (at least 2 characters).",
     errInvalidPhone: "Please enter a valid phone number.",
     errPasswordMismatch: "Passwords do not match.",
@@ -530,7 +530,7 @@ function clearAllAuthFeedback() {
   ].forEach((id) => setAuthFeedback(id, ""));
 }
 
-const MIN_PASSWORD_LENGTH = 6;
+const MIN_PASSWORD_LENGTH = 8;
 let authResetVerified = false;
 let authResetOrigin = "forgot";
 let resetPasswordInProgress = false;
@@ -1735,7 +1735,8 @@ function bindAuthControls() {
         emailInput?.focus();
         return;
       }
-      if (!isValidPassword(password)) {
+      // Login must keep accepting legacy 6-7 character passwords; the 8-char rule applies to new passwords only
+      if (String(password || "").length < 6) {
         setAuthInputInvalid(passwordInput, true);
         setAuthFeedback("auth-login-feedback", strings.errShortPassword, "error");
         passwordInput?.focus();

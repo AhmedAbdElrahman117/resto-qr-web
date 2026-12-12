@@ -235,6 +235,9 @@
     return Boolean(data);
   }
 
+  // One-time reset tokens issued by verify_otp; kept in memory only (never persisted)
+  const resetTokensByEmail = new Map();
+
   async function invokeEdgeFunction(slug, payload = {}, { timeoutMs = 15000 } = {}) {
     const useLocalProxy = window.__RESTOQR_SHARP_PROXY__ === true;
     const endpoint = useLocalProxy
@@ -295,17 +298,32 @@
   }
 
   async function verifyOtpCode(email, code) {
-    return invokeEdgeFunction("verify_otp", {
-      email: String(email || "").trim().toLowerCase(),
+    const normalizedEmail = String(email || "").trim().toLowerCase();
+    const result = await invokeEdgeFunction("verify_otp", {
+      email: normalizedEmail,
       code: String(code || "").trim()
     });
+    const token = result && result.data && typeof result.data.reset_token === "string"
+      ? result.data.reset_token
+      : null;
+    if (token) {
+      resetTokensByEmail.set(normalizedEmail, token);
+    }
+    return result;
   }
 
   async function changePassword(email, newPassword) {
-    return invokeEdgeFunction("change_password", {
-      email: String(email || "").trim().toLowerCase(),
-      new_password: String(newPassword || "")
-    });
+    const normalizedEmail = String(email || "").trim().toLowerCase();
+    const resetToken = resetTokensByEmail.get(normalizedEmail) || "";
+    try {
+      return await invokeEdgeFunction("change_password", {
+        email: normalizedEmail,
+        new_password: String(newPassword || ""),
+        reset_token: resetToken
+      });
+    } finally {
+      resetTokensByEmail.delete(normalizedEmail);
+    }
   }
 
   async function deleteUserAccount() {
@@ -340,22 +358,20 @@
       return null;
     }
     try {
-      const { data, error } = await client.rpc("get_user_by_email", {
+      const { data, error } = await client.rpc("get_account_providers", {
         user_email: String(email).trim().toLowerCase()
       });
       if (error || !data || typeof data !== "object") {
         return null;
       }
-      const appMeta = data.raw_app_meta_data || data.app_metadata || {};
-      const providers = Array.isArray(appMeta.providers)
-        ? appMeta.providers.map((p) => String(p).toLowerCase())
-        : (appMeta.provider ? [String(appMeta.provider).toLowerCase()] : []);
-      const hasPassword = Boolean(data.encrypted_password);
+      const providers = Array.isArray(data.providers)
+        ? data.providers.map((p) => String(p).toLowerCase())
+        : (data.provider ? [String(data.provider).toLowerCase()] : []);
       return {
         exists: true,
-        provider: appMeta.provider ? String(appMeta.provider).toLowerCase() : null,
+        provider: data.provider ? String(data.provider).toLowerCase() : null,
         providers,
-        hasPassword
+        hasPassword: Boolean(data.has_password)
       };
     } catch {
       return null;

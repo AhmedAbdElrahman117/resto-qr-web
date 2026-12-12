@@ -1,12 +1,33 @@
 import http from "node:http";
 import fs from "node:fs/promises";
 import path from "node:path";
+import dns from "node:dns/promises";
+import net from "node:net";
 import sharp from "sharp";
 
 const PORT = Number(process.env.PORT) || 5500;
 const ROOT_DIR = path.resolve(process.cwd());
 const CACHE_MAX_ENTRIES = 150;
 const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
+const MAX_UPSTREAM_IMAGE_BYTES = 8 * 1024 * 1024;
+const MAX_JSON_BODY_BYTES = 16 * 1024;
+const ALLOWED_REMOTE_IMAGE_HOSTS = new Set(["kmzvxuzparxejoiawtoy.supabase.co"]);
+const ALLOWED_STATIC_DIRS = ["css", "js", "assets", "docs"];
+
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "Cross-Origin-Resource-Policy": "same-origin",
+  "Permissions-Policy": "camera=(), microphone=(), payment=(), usb=(), geolocation=(self)",
+  "Content-Security-Policy":
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+    "font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://kmzvxuzparxejoiawtoy.supabase.co; " +
+    "connect-src 'self' https://kmzvxuzparxejoiawtoy.supabase.co wss://kmzvxuzparxejoiawtoy.supabase.co; " +
+    "frame-src https://maps.google.com https://www.google.com; frame-ancestors 'none'; " +
+    "object-src 'none'; base-uri 'self'; form-action 'self'"
+};
 
 const imageCache = new Map();
 
@@ -25,21 +46,44 @@ const MIME_TYPES = {
   ".woff2": "font/woff2"
 };
 
-function isPrivateOrBlockedHost(hostname) {
-  const lower = String(hostname || "").toLowerCase();
-  if (
-    lower === "localhost" ||
-    lower === "127.0.0.1" ||
-    lower === "::1" ||
-    lower.endsWith(".local") ||
-    lower.startsWith("10.") ||
-    lower.startsWith("192.168.") ||
-    /^172\.(1[6-9]|2\d|3[0-1])\./.test(lower) ||
-    lower.startsWith("169.254.")
-  ) {
-    return true;
+function isPrivateIp(ip) {
+  if (net.isIPv4(ip)) {
+    const [a, b] = ip.split(".").map(Number);
+    return (
+      a === 0 || a === 10 || a === 127 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 192 && b === 0) ||
+      a >= 224
+    );
   }
-  return false;
+  if (net.isIPv6(ip)) {
+    const lower = ip.toLowerCase();
+    if (lower === "::1" || lower === "::") return true;
+    if (lower.startsWith("fc") || lower.startsWith("fd") || lower.startsWith("fe80")) return true;
+    const mapped = lower.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+    if (mapped) return isPrivateIp(mapped[1]);
+    return false;
+  }
+  return true;
+}
+
+// SSRF guard: https only, allowlisted hosts only, and every resolved IP must be public
+async function isSafeRemoteImageUrl(parsed) {
+  if (parsed.protocol !== "https:" || parsed.username || parsed.password) {
+    return false;
+  }
+  if (!ALLOWED_REMOTE_IMAGE_HOSTS.has(parsed.hostname.toLowerCase())) {
+    return false;
+  }
+  try {
+    const records = await dns.lookup(parsed.hostname, { all: true });
+    return records.length > 0 && records.every((r) => !isPrivateIp(r.address));
+  } catch {
+    return false;
+  }
 }
 
 function getCachedImage(key) {
@@ -82,15 +126,15 @@ async function handleSharpImageRequest(reqUrl, res) {
   const quality = Number.isFinite(qualityParam) ? Math.min(Math.max(qualityParam, 40), 95) : 80;
   const fit = ["cover", "contain", "fill", "inside", "outside"].includes(fitParam) ? fitParam : "inside";
 
-  const isLocalAsset = rawTarget.startsWith("assets/") && !rawTarget.includes("..");
+  const isLocalAsset = rawTarget.startsWith("assets/");
   let sourceKey = "";
   let localAssetPath = "";
   let parsedTarget = null;
 
   if (isLocalAsset) {
     const assetsRoot = path.join(ROOT_DIR, "assets");
-    localAssetPath = path.normalize(path.join(ROOT_DIR, rawTarget));
-    if (!localAssetPath.startsWith(assetsRoot)) {
+    localAssetPath = path.resolve(ROOT_DIR, rawTarget);
+    if (!localAssetPath.startsWith(assetsRoot + path.sep)) {
       res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
       res.end("Blocked local asset path");
       return;
@@ -105,7 +149,7 @@ async function handleSharpImageRequest(reqUrl, res) {
       return;
     }
 
-    if ((parsedTarget.protocol !== "https:" && parsedTarget.protocol !== "http:") || isPrivateOrBlockedHost(parsedTarget.hostname)) {
+    if (!(await isSafeRemoteImageUrl(parsedTarget))) {
       res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
       res.end("Blocked image URL");
       return;
@@ -132,15 +176,27 @@ async function handleSharpImageRequest(reqUrl, res) {
     } else {
       const upstream = await fetch(parsedTarget.href, {
         signal: AbortSignal.timeout(12000),
-        headers: { Accept: "image/*,*/*;q=0.8" }
+        redirect: "error",
+        headers: { Accept: "image/*;q=0.9" }
       });
       if (!upstream.ok) {
         throw new Error(`Upstream HTTP ${upstream.status}`);
       }
+      const contentType = String(upstream.headers.get("content-type") || "").toLowerCase();
+      if (!contentType.startsWith("image/")) {
+        throw new Error("Upstream is not an image");
+      }
+      const declaredLength = Number(upstream.headers.get("content-length") || 0);
+      if (declaredLength > MAX_UPSTREAM_IMAGE_BYTES) {
+        throw new Error("Upstream image too large");
+      }
       sourceBuffer = Buffer.from(await upstream.arrayBuffer());
+      if (sourceBuffer.length > MAX_UPSTREAM_IMAGE_BYTES) {
+        throw new Error("Upstream image too large");
+      }
     }
 
-    const outputBuffer = await sharp(sourceBuffer)
+    const outputBuffer = await sharp(sourceBuffer, { limitInputPixels: 40_000_000 })
       .rotate()
       .resize({
         width,
@@ -159,20 +215,47 @@ async function handleSharpImageRequest(reqUrl, res) {
     });
     res.end(outputBuffer);
   } catch {
-    // Graceful fallback to original image URL so images never break
+    // Graceful fallback: only ever redirect to a same-origin asset or an allowlisted host
     res.writeHead(302, { Location: isLocalAsset ? `/${rawTarget}` : parsedTarget.href });
     res.end();
   }
 }
 
+function isAllowedStaticPath(safePath) {
+  const rel = path.relative(ROOT_DIR, safePath);
+  if (!rel || rel.startsWith("..") || path.isAbsolute(rel)) {
+    return false;
+  }
+  const segments = rel.split(path.sep);
+  if (segments.some((segment) => segment.startsWith("."))) {
+    return false;
+  }
+  if (segments.length === 1) {
+    return segments[0] === "index.html";
+  }
+  return ALLOWED_STATIC_DIRS.includes(segments[0]);
+}
+
 async function handleStaticRequest(reqUrl, res) {
-  let relPath = decodeURIComponent(reqUrl.pathname);
+  let relPath;
+  try {
+    relPath = decodeURIComponent(reqUrl.pathname);
+  } catch {
+    res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Bad Request");
+    return;
+  }
   if (relPath === "/" || relPath === "") {
-    relPath = "/main.html";
+    relPath = "/index.html";
+  }
+  if (relPath.includes("\0")) {
+    res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Bad Request");
+    return;
   }
 
-  const safePath = path.normalize(path.join(ROOT_DIR, relPath));
-  if (!safePath.startsWith(ROOT_DIR)) {
+  const safePath = path.resolve(ROOT_DIR, "." + relPath);
+  if (!isAllowedStaticPath(safePath)) {
     res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Forbidden");
     return;
@@ -186,7 +269,7 @@ async function handleStaticRequest(reqUrl, res) {
     if (ext === ".html") {
       const injected = data
         .toString("utf-8")
-        .replace("</head>", "    <script>window.__RESTOQR_SHARP_PROXY__ = true;</script>\n  </head>");
+        .replace("</head>", '    <script src="/__dev-flag.js"></script>\n  </head>');
       res.writeHead(200, { "Content-Type": contentType, "Cache-Control": "no-store" });
       res.end(injected);
       return;
@@ -213,7 +296,14 @@ const SUPABASE_EDGE_BASE = "https://kmzvxuzparxejoiawtoy.supabase.co/functions/v
 
 async function readRequestBody(req) {
   const chunks = [];
+  let total = 0;
   for await (const chunk of req) {
+    total += chunk.length;
+    if (total > MAX_JSON_BODY_BYTES) {
+      const err = new Error("Request body too large");
+      err.statusCode = 413;
+      throw err;
+    }
     chunks.push(chunk);
   }
   return Buffer.concat(chunks).toString("utf-8");
@@ -250,28 +340,46 @@ async function handleEdgeFunctionProxy(req, reqUrl, res) {
     });
     res.end(text);
   } catch (err) {
-    res.writeHead(502, { "Content-Type": "application/json; charset=utf-8" });
-    res.end(JSON.stringify({ error: err?.message || "Failed to reach Supabase Edge Function" }));
+    const status = err && err.statusCode === 413 ? 413 : 502;
+    res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
+    res.end(JSON.stringify({ error: status === 413 ? "Request body too large" : "Failed to reach Supabase Edge Function" }));
   }
 }
 
 const server = http.createServer(async (req, res) => {
-  const reqUrl = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
-  if (req.method === "GET" && reqUrl.pathname === "/api/image") {
-    await handleSharpImageRequest(reqUrl, res);
-    return;
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    res.setHeader(name, value);
   }
-  if (req.method === "POST" && reqUrl.pathname.startsWith("/api/edge/")) {
-    await handleEdgeFunctionProxy(req, reqUrl, res);
-    return;
+  try {
+    const reqUrl = new URL(req.url || "/", "http://localhost");
+    if (req.method === "GET" && reqUrl.pathname === "/__dev-flag.js") {
+      res.writeHead(200, { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-store" });
+      res.end("window.__RESTOQR_SHARP_PROXY__ = true;");
+      return;
+    }
+    if (req.method === "GET" && reqUrl.pathname === "/api/image") {
+      await handleSharpImageRequest(reqUrl, res);
+      return;
+    }
+    if (req.method === "POST" && reqUrl.pathname.startsWith("/api/edge/")) {
+      await handleEdgeFunctionProxy(req, reqUrl, res);
+      return;
+    }
+    if (req.method === "GET" || req.method === "HEAD") {
+      await handleStaticRequest(reqUrl, res);
+      return;
+    }
+    res.writeHead(405, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Method Not Allowed");
+  } catch {
+    if (!res.headersSent) {
+      res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+    }
+    res.end("Internal Server Error");
   }
-  if (req.method === "GET" || req.method === "HEAD") {
-    await handleStaticRequest(reqUrl, res);
-    return;
-  }
-  res.writeHead(405, { "Content-Type": "text/plain; charset=utf-8" });
-  res.end("Method Not Allowed");
 });
+server.requestTimeout = 30000;
+server.headersTimeout = 15000;
 
 server.listen(PORT, () => {
   console.log(`RestoQR server with sharp image optimizer running at http://localhost:${PORT}`);
