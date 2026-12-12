@@ -1,1297 +1,1349 @@
 <!doctype html>
 <html lang="en" data-theme="light">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://kmzvxuzparxejoiawtoy.supabase.co; connect-src 'self' https://kmzvxuzparxejoiawtoy.supabase.co wss://kmzvxuzparxejoiawtoy.supabase.co; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
-    <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta name="theme-color" content="#f6faff">
-    <link rel="icon" type="image/svg+xml" href="assets/figma/icon-3.svg">
-    <script src="js/head-init.js"></script>
-    <title id="page-title">RestoQR</title>
-    <meta id="page-description" name="description" content="Browse local restaurant menus, discover great food, and plan your order with RestoQR.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500;600&family=Red+Hat+Text:wght@600;700&family=Material+Symbols+Outlined:wght,FILL@700,1&display=swap" rel="stylesheet">
-    <script defer src="js/vendor/anime.umd.min.js"></script>
-    <script defer src="js/vendor/lottie_light.min.js"></script>
-    <script defer src="js/vendor/supabase.umd.js"></script>
-    <link rel="stylesheet" href="css/main.css?v=56">
-  </head>
-  <body class="app-state-active">
-    <main class="global-state-screen loading-screen" id="loading-screen" role="status" aria-live="polite">
-      <div class="global-state-content">
-        <div class="loading-animation" id="loading-animation" aria-hidden="true"></div>
-        <div class="loading-fallback" aria-hidden="true"></div>
-        <p class="loading-message" id="loading-message">Loading RestoQR…</p>
-      </div>
-    </main>
 
-    <main
-      class="global-state-screen"
-      id="error-screen"
-      role="alert"
-      aria-labelledby="error-screen-title"
-      aria-describedby="error-screen-message"
-      hidden
-    >
-      <div class="global-state-content">
-        <img class="global-state-image" src="assets/server-down.webp" alt="">
-        <h1 class="global-state-title" id="error-screen-title"></h1>
-        <p class="global-state-message" id="error-screen-message"></p>
-        <button class="global-state-action" id="error-screen-retry" type="button">Try again</button>
-      </div>
-    </main>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://kmzvxuzparxejoiawtoy.supabase.co; connect-src 'self' https://kmzvxuzparxejoiawtoy.supabase.co wss://kmzvxuzparxejoiawtoy.supabase.co; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#f6faff">
+  <link rel="icon" type="image/svg+xml" href="assets/figma/icon-3.svg">
+  <script src="js/head-init.js"></script>
+  <title id="page-title">RestoQR</title>
+  <meta id="page-description" name="description"
+    content="Browse local restaurant menus, discover great food, and plan your order with RestoQR.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500;600&family=Red+Hat+Text:wght@600;700&family=Material+Symbols+Outlined:wght,FILL@700,1&display=swap"
+    rel="stylesheet">
+  <script defer src="js/vendor/anime.umd.min.js"></script>
+  <script defer src="js/vendor/lottie_light.min.js"></script>
+  <script defer src="js/vendor/supabase.umd.js"></script>
+  <link rel="stylesheet" href="css/main.css?v=56">
+</head>
 
-    <main
-      class="global-state-screen"
-      id="maintenance-screen"
-      role="status"
-      aria-labelledby="maintenance-screen-title"
-      aria-describedby="maintenance-screen-message"
-      hidden
-    >
-      <div class="global-state-content">
-        <img class="global-state-image" src="assets/maintenance.webp" alt="">
-        <h1 class="global-state-title" id="maintenance-screen-title">We’ll be back soon</h1>
-        <p class="global-state-message" id="maintenance-screen-message">
-          RestoQR is temporarily unavailable while we make improvements.
-        </p>
-      </div>
-    </main>
+<body class="app-state-active">
+  <main class="global-state-screen loading-screen" id="loading-screen" role="status" aria-live="polite">
+    <div class="global-state-content">
+      <div class="loading-animation" id="loading-animation" aria-hidden="true"></div>
+      <div class="loading-fallback" aria-hidden="true"></div>
+      <p class="loading-message" id="loading-message">Loading RestoQR…</p>
+    </div>
+  </main>
 
-    <header class="site-header">
-      <div class="header-inner">
-        <a class="brand" href="#top" aria-label="RestoQR home">
-          <span class="brand-mark" aria-hidden="true">
-            <img class="qr-desktop qr-light" src="assets/figma/icon-3.svg" width="20" height="20" alt="">
-            <img class="qr-desktop qr-dark" src="assets/figma/icon-qr-dark.svg" width="20" height="20" alt="">
-            <img class="qr-mobile qr-light" src="assets/figma/icon-6.svg" width="16" height="16" alt="">
-            <img class="qr-mobile qr-dark" src="assets/figma/icon-qr-mobile-dark.svg" width="16" height="16" alt="">
-          </span>
-          <span class="brand-copy">
-            <span class="brand-name" data-brand-name>RestoQR</span>
-            <span class="brand-tagline" data-header-tagline>Every Restaurant Menu, One Fast Hub</span>
-          </span>
-        </a>
+  <main class="global-state-screen" id="error-screen" role="alert" aria-labelledby="error-screen-title"
+    aria-describedby="error-screen-message" hidden>
+    <div class="global-state-content">
+      <img class="global-state-image" src="assets/server-down.webp" alt="">
+      <h1 class="global-state-title" id="error-screen-title"></h1>
+      <p class="global-state-message" id="error-screen-message"></p>
+      <button class="global-state-action" id="error-screen-retry" type="button">Try again</button>
+    </div>
+  </main>
 
-        <nav class="desktop-nav" id="desktop-navigation" aria-label="Main navigation"></nav>
+  <main class="global-state-screen" id="maintenance-screen" role="status" aria-labelledby="maintenance-screen-title"
+    aria-describedby="maintenance-screen-message" hidden>
+    <div class="global-state-content">
+      <img class="global-state-image" src="assets/maintenance.webp" alt="">
+      <h1 class="global-state-title" id="maintenance-screen-title">We’ll be back soon</h1>
+      <p class="global-state-message" id="maintenance-screen-message">
+        RestoQR is temporarily unavailable while we make improvements.
+      </p>
+    </div>
+  </main>
 
-        <div class="header-actions">
-          <div class="language-select-wrap" id="language-select-wrap">
-            <button
-              class="language-trigger"
-              id="language-select"
-              type="button"
-              aria-label="Select language"
-              aria-haspopup="menu"
-              aria-expanded="false"
-            >
-              <span class="material-symbols-outlined" aria-hidden="true">translate</span>
-              <span class="language-code" id="language-code">EN</span>
-            </button>
-            <div
-              class="header-auth-menu language-dropdown-menu"
-              id="language-dropdown-menu"
-              role="menu"
-              aria-labelledby="language-select"
-              hidden
-            ></div>
-          </div>
-          <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
-            <img class="theme-icon theme-icon-moon" src="assets/figma/icon-5.svg" width="20" height="20" alt="">
-            <img class="theme-icon theme-icon-sun" src="assets/figma/icon-sun.svg" width="20" height="20" alt="">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="RestoQR home">
+        <span class="brand-mark" aria-hidden="true">
+          <img class="qr-desktop qr-light" src="assets/figma/icon-3.svg" width="20" height="20" alt="">
+          <img class="qr-desktop qr-dark" src="assets/figma/icon-qr-dark.svg" width="20" height="20" alt="">
+          <img class="qr-mobile qr-light" src="assets/figma/icon-6.svg" width="16" height="16" alt="">
+          <img class="qr-mobile qr-dark" src="assets/figma/icon-qr-mobile-dark.svg" width="16" height="16" alt="">
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name" data-brand-name>RestoQR</span>
+          <span class="brand-tagline" data-header-tagline>Every Restaurant Menu, One Fast Hub</span>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" id="desktop-navigation" aria-label="Main navigation"></nav>
+
+      <div class="header-actions">
+        <div class="language-select-wrap" id="language-select-wrap">
+          <button class="language-trigger" id="language-select" type="button" aria-label="Select language"
+            aria-haspopup="menu" aria-expanded="false">
+            <span class="material-symbols-outlined" aria-hidden="true">translate</span>
+            <span class="language-code" id="language-code">EN</span>
           </button>
-          <a class="icon-button header-favorites-btn" id="header-favorites-btn" href="#favorites" aria-label="Favorites">
-            <svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M12 20.65l-1.35-1.23C5.4 14.66 2 11.57 2 7.8 2 4.72 4.42 2.3 7.5 2.3c1.74 0 3.41.81 4.5 2.09 1.09-1.28 2.76-2.09 4.5-2.09 3.08 0 5.5 2.42 5.5 5.5 0 3.77-3.4 6.86-8.65 11.63L12 20.65z"></path>
-            </svg>
-          </a>
-          <a class="cart-link" id="cart-link" href="#cart" aria-label="Cart, 0 items">
-            <img class="cart-icon" src="assets/figma/icon-2.svg" width="16" height="16" alt="">
-            <img class="cart-icon-dark" src="assets/figma/icon-cart-dark.svg" width="16" height="16" alt="">
-            <span id="cart-label">Cart</span>
-            <span class="cart-count" id="cart-count" aria-hidden="true">0</span>
-          </a>
-          <div class="header-auth-wrap" id="header-auth-wrap">
-            <button class="header-auth-btn" id="header-auth-btn" type="button" aria-label="Login" aria-haspopup="menu" aria-expanded="false">
-              <span class="material-symbols-outlined header-auth-icon" id="header-auth-icon" aria-hidden="true">login</span>
-              <span class="header-auth-label" id="header-auth-label">Login</span>
-            </button>
-            <div class="header-auth-menu" id="header-auth-menu" role="menu" aria-labelledby="header-auth-btn" hidden></div>
+          <div class="header-auth-menu language-dropdown-menu" id="language-dropdown-menu" role="menu"
+            aria-labelledby="language-select" hidden></div>
+        </div>
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch to dark theme"
+          aria-pressed="false">
+          <img class="theme-icon theme-icon-moon" src="assets/figma/icon-5.svg" width="20" height="20" alt="">
+          <img class="theme-icon theme-icon-sun" src="assets/figma/icon-sun.svg" width="20" height="20" alt="">
+        </button>
+        <a class="icon-button header-favorites-btn" id="header-favorites-btn" href="#favorites" aria-label="Favorites">
+          <svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              d="M12 20.65l-1.35-1.23C5.4 14.66 2 11.57 2 7.8 2 4.72 4.42 2.3 7.5 2.3c1.74 0 3.41.81 4.5 2.09 1.09-1.28 2.76-2.09 4.5-2.09 3.08 0 5.5 2.42 5.5 5.5 0 3.77-3.4 6.86-8.65 11.63L12 20.65z">
+            </path>
+          </svg>
+        </a>
+        <a class="cart-link" id="cart-link" href="#cart" aria-label="Cart, 0 items">
+          <img class="cart-icon" src="assets/figma/icon-2.svg" width="16" height="16" alt="">
+          <img class="cart-icon-dark" src="assets/figma/icon-cart-dark.svg" width="16" height="16" alt="">
+          <span id="cart-label">Cart</span>
+          <span class="cart-count" id="cart-count" aria-hidden="true">0</span>
+        </a>
+        <div class="header-auth-wrap" id="header-auth-wrap">
+          <button class="header-auth-btn" id="header-auth-btn" type="button" aria-label="Login" aria-haspopup="menu"
+            aria-expanded="false">
+            <span class="material-symbols-outlined header-auth-icon" id="header-auth-icon"
+              aria-hidden="true">login</span>
+            <span class="header-auth-label" id="header-auth-label">Login</span>
+          </button>
+          <div class="header-auth-menu" id="header-auth-menu" role="menu" aria-labelledby="header-auth-btn" hidden>
           </div>
         </div>
       </div>
+    </div>
 
-      <nav class="mobile-nav" id="mobile-navigation" aria-label="Mobile navigation"></nav>
-    </header>
+    <nav class="mobile-nav" id="mobile-navigation" aria-label="Mobile navigation"></nav>
+  </header>
 
-    <main id="top">
-      <section class="hero-section" aria-labelledby="hero-title">
-        <div class="hero-inner">
-          <div class="hero-copy">
-            <h1 class="hero-title" id="hero-title"></h1>
-            <p class="hero-description" id="hero-description"></p>
-            <a class="primary-action" id="hero-action" href="#restaurants">
-              <span id="hero-action-label">Browse Restaurants</span>
-              <img src="assets/figma/icon-1.svg" width="16" height="16" alt="">
-            </a>
-          </div>
-          <div class="hero-frame">
-            <div class="hero-frame-inner">
-              <img id="hero-image" src="assets/figma/hero.webp" alt="Overhead view of restaurant dishes and a smartphone showing a digital menu" fetchpriority="high">
-            </div>
+  <main id="top">
+    <section class="hero-section" aria-labelledby="hero-title">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <h1 class="hero-title" id="hero-title"></h1>
+          <p class="hero-description" id="hero-description"></p>
+          <a class="primary-action" id="hero-action" href="#restaurants">
+            <span id="hero-action-label">Browse Restaurants</span>
+            <img src="assets/figma/icon-1.svg" width="16" height="16" alt="">
+          </a>
+        </div>
+        <div class="hero-frame">
+          <div class="hero-frame-inner">
+            <img id="hero-image" src="assets/figma/hero.webp"
+              alt="Overhead view of restaurant dishes and a smartphone showing a digital menu" fetchpriority="high">
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="stats-section" aria-label="RestoQR at a glance">
-        <div class="stats-inner" id="statistics-list"></div>
-      </section>
+    <section class="stats-section" aria-label="RestoQR at a glance">
+      <div class="stats-inner" id="statistics-list"></div>
+    </section>
 
-      <section class="featured-section" id="featured-restaurants" aria-labelledby="restaurants-title">
-        <div class="featured-inner">
-          <div class="section-heading">
-            <div>
-              <h2 class="section-title" id="restaurants-title"></h2>
-              <p class="section-description" id="restaurants-description"></p>
-            </div>
-            <a class="view-all" id="restaurants-view-all" href="#restaurants">
-              <span id="restaurants-view-all-label">View All Restaurants</span>
-              <img src="assets/figma/icon-4.svg" width="12" height="12" alt="">
-            </a>
+    <section class="featured-section" id="featured-restaurants" aria-labelledby="restaurants-title">
+      <div class="featured-inner">
+        <div class="section-heading">
+          <div>
+            <h2 class="section-title" id="restaurants-title"></h2>
+            <p class="section-description" id="restaurants-description"></p>
           </div>
-
-          <div class="restaurant-grid" id="restaurant-list"></div>
+          <a class="view-all" id="restaurants-view-all" href="#restaurants">
+            <span id="restaurants-view-all-label">View All Restaurants</span>
+            <img src="assets/figma/icon-4.svg" width="12" height="12" alt="">
+          </a>
         </div>
-      </section>
-    </main>
 
-    <main class="restaurants-page" id="restaurants-page" hidden>
-      <section class="directory-section" aria-labelledby="directory-title">
-        <div class="directory-inner">
-          <div class="directory-heading">
-            <h1 class="directory-title" id="directory-title"></h1>
-            <p class="directory-description" id="directory-description"></p>
+        <div class="restaurant-grid" id="restaurant-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <main class="restaurants-page" id="restaurants-page" hidden>
+    <section class="directory-section" aria-labelledby="directory-title">
+      <div class="directory-inner">
+        <div class="directory-heading">
+          <h1 class="directory-title" id="directory-title"></h1>
+          <p class="directory-description" id="directory-description"></p>
+        </div>
+        <div class="directory-controls">
+          <label class="directory-search">
+            <span class="material-symbols-outlined" aria-hidden="true">search</span>
+            <input id="restaurant-search" type="search" autocomplete="off" aria-label="Search restaurants by name">
+          </label>
+          <div class="directory-sort" id="directory-sort-group" role="group" aria-label="Sort restaurants">
+            <span class="directory-sort-label">
+              <span class="directory-sort-label-desktop" id="sort-label-desktop">Sort by:</span>
+              <span class="directory-sort-label-mobile" id="sort-label-mobile">Sort:</span>
+            </span>
+            <div class="directory-sort-options" id="restaurant-sort-options"></div>
+            <button class="sort-order-toggle" id="directory-sort-order" type="button" data-sort-order="asc"
+              aria-label="Toggle sort order">
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span>
+              <span id="directory-sort-order-label">Asc</span>
+            </button>
           </div>
-          <div class="directory-controls">
-            <label class="directory-search">
-              <span class="material-symbols-outlined" aria-hidden="true">search</span>
-              <input id="restaurant-search" type="search" autocomplete="off" aria-label="Search restaurants by name">
-            </label>
-            <div class="directory-sort" id="directory-sort-group" role="group" aria-label="Sort restaurants">
-              <span class="directory-sort-label">
-                <span class="directory-sort-label-desktop" id="sort-label-desktop">Sort by:</span>
-                <span class="directory-sort-label-mobile" id="sort-label-mobile">Sort:</span>
+        </div>
+        <p class="directory-result-count" id="directory-result-count" aria-live="polite"></p>
+        <div class="directory-grid" id="directory-restaurant-list"></div>
+        <nav class="directory-pagination" id="directory-pagination" aria-label="Restaurants pagination" hidden></nav>
+        <section class="directory-empty-state" id="directory-empty-state" aria-labelledby="empty-state-title" hidden>
+          <div class="empty-state-icon" aria-hidden="true">
+            <span class="material-symbols-outlined">search_off</span>
+          </div>
+          <h2 class="empty-state-title" id="empty-state-title"></h2>
+          <p class="empty-state-description" id="empty-state-description"></p>
+          <button class="clear-search" id="clear-restaurant-search" type="button"></button>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <main class="menu-page" id="menu-page" hidden>
+    <div class="menu-main">
+      <div class="menu-content" id="menu-content" hidden>
+        <section class="menu-restaurant-summary" aria-labelledby="menu-restaurant-name">
+          <img class="menu-restaurant-image" id="menu-restaurant-image" src="" alt="">
+          <div class="menu-restaurant-copy">
+            <div class="menu-restaurant-title-row">
+              <h1 class="menu-restaurant-title" id="menu-restaurant-name"></h1>
+              <span class="restaurant-status-badge" id="menu-restaurant-status" hidden>
+                <span class="restaurant-status-dot" aria-hidden="true"></span>
+                <span id="menu-restaurant-status-label">Open</span>
               </span>
-              <div class="directory-sort-options" id="restaurant-sort-options"></div>
-              <button class="sort-order-toggle" id="directory-sort-order" type="button" data-sort-order="asc" aria-label="Toggle sort order">
-                <span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span>
-                <span id="directory-sort-order-label">Asc</span>
+            </div>
+            <div class="menu-restaurant-meta">
+              <button class="menu-restaurant-meta-item menu-restaurant-rating menu-restaurant-rating-trigger"
+                id="menu-restaurant-rating-trigger" type="button" aria-label="Jump to ratings and comments">
+                <span class="material-symbols-outlined" aria-hidden="true">star</span>
+                <span id="menu-restaurant-rating"></span>
+                <span id="menu-restaurant-rating-count"></span>
+              </button>
+              <a class="menu-restaurant-meta-item menu-restaurant-meta-trigger" id="menu-restaurant-phone">
+                <span class="material-symbols-outlined" aria-hidden="true">call</span>
+                <span id="menu-restaurant-phone-label"></span>
+              </a>
+              <a class="menu-restaurant-meta-item menu-restaurant-meta-item-address menu-restaurant-meta-trigger"
+                id="menu-restaurant-address-link" target="_blank" rel="noopener noreferrer">
+                <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+                <span id="menu-restaurant-short-address"></span>
+              </a>
+              <span class="menu-restaurant-meta-item menu-restaurant-hours" id="menu-restaurant-hours" hidden>
+                <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+                <span id="menu-restaurant-hours-label"></span>
+              </span>
+            </div>
+          </div>
+          <button class="menu-restaurant-favorite" id="menu-restaurant-favorite" type="button"
+            aria-label="Add to favorites" aria-pressed="false">
+            <svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path
+                d="M12 20.65l-1.35-1.23C5.4 14.66 2 11.57 2 7.8 2 4.72 4.42 2.3 7.5 2.3c1.74 0 3.41.81 4.5 2.09 1.09-1.28 2.76-2.09 4.5-2.09 3.08 0 5.5 2.42 5.5 5.5 0 3.77-3.4 6.86-8.65 11.63L12 20.65z">
+              </path>
+            </svg>
+          </button>
+        </section>
+
+        <section class="menu-banner-gallery" id="menu-banner-gallery" aria-label="Restaurant highlights"
+          aria-roledescription="carousel">
+          <div class="menu-banner-stage" id="menu-banner-stage" dir="ltr">
+            <div class="menu-banner-track" id="menu-banner-track"></div>
+            <button class="menu-banner-arrow menu-banner-arrow-previous" type="button" data-menu-banner-step="-1"
+              aria-label="Show previous restaurant photo">
+              <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+            </button>
+            <button class="menu-banner-arrow menu-banner-arrow-next" type="button" data-menu-banner-step="1"
+              aria-label="Show next restaurant photo">
+              <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+          <div class="menu-banner-indicators" id="menu-banner-indicators" role="group"
+            aria-label="Choose a restaurant photo"></div>
+        </section>
+
+        <section aria-labelledby="menu-section-title">
+          <div class="menu-toolbar">
+            <h2 class="menu-section-title" id="menu-section-title">Menu Items</h2>
+            <div class="menu-filter-list" id="menu-filter-list" role="group" aria-label="Filter menu items"></div>
+            <div class="menu-view-toggle" id="menu-view-toggle" role="group" aria-label="Menu layout">
+              <button class="menu-view-button" type="button" data-menu-view="grid" aria-pressed="true">
+                <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>
+                <span id="menu-view-grid-label">Grid</span>
+              </button>
+              <button class="menu-view-button" type="button" data-menu-view="list" aria-pressed="false">
+                <span class="material-symbols-outlined" aria-hidden="true">view_list</span>
+                <span id="menu-view-list-label">List</span>
               </button>
             </div>
           </div>
-          <p class="directory-result-count" id="directory-result-count" aria-live="polite"></p>
-          <div class="directory-grid" id="directory-restaurant-list"></div>
-          <nav class="directory-pagination" id="directory-pagination" aria-label="Restaurants pagination" hidden></nav>
-          <section class="directory-empty-state" id="directory-empty-state" aria-labelledby="empty-state-title" hidden>
-            <div class="empty-state-icon" aria-hidden="true">
-              <span class="material-symbols-outlined">search_off</span>
-            </div>
-            <h2 class="empty-state-title" id="empty-state-title"></h2>
-            <p class="empty-state-description" id="empty-state-description"></p>
-            <button class="clear-search" id="clear-restaurant-search" type="button"></button>
-          </section>
-        </div>
-      </section>
-    </main>
 
-    <main class="menu-page" id="menu-page" hidden>
-      <div class="menu-main">
-        <div class="menu-content" id="menu-content" hidden>
-          <section class="menu-restaurant-summary" aria-labelledby="menu-restaurant-name">
-            <img class="menu-restaurant-image" id="menu-restaurant-image" src="" alt="">
-            <div class="menu-restaurant-copy">
-              <div class="menu-restaurant-title-row">
-                <h1 class="menu-restaurant-title" id="menu-restaurant-name"></h1>
-                <span class="restaurant-status-badge" id="menu-restaurant-status" hidden>
-                  <span class="restaurant-status-dot" aria-hidden="true"></span>
-                  <span id="menu-restaurant-status-label">Open</span>
-                </span>
-              </div>
-              <div class="menu-restaurant-meta">
-                <button class="menu-restaurant-meta-item menu-restaurant-rating menu-restaurant-rating-trigger" id="menu-restaurant-rating-trigger" type="button" aria-label="Jump to ratings and comments">
-                  <span class="material-symbols-outlined" aria-hidden="true">star</span>
-                  <span id="menu-restaurant-rating"></span>
-                  <span id="menu-restaurant-rating-count"></span>
-                </button>
-                <a class="menu-restaurant-meta-item menu-restaurant-meta-trigger" id="menu-restaurant-phone">
-                  <span class="material-symbols-outlined" aria-hidden="true">call</span>
-                  <span id="menu-restaurant-phone-label"></span>
-                </a>
-                <a class="menu-restaurant-meta-item menu-restaurant-meta-item-address menu-restaurant-meta-trigger" id="menu-restaurant-address-link" target="_blank" rel="noopener noreferrer">
-                  <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
-                  <span id="menu-restaurant-short-address"></span>
-                </a>
-                <span class="menu-restaurant-meta-item menu-restaurant-hours" id="menu-restaurant-hours" hidden>
-                  <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
-                  <span id="menu-restaurant-hours-label"></span>
-                </span>
+          <div class="menu-search-sort-bar">
+            <label class="directory-search menu-search">
+              <span class="material-symbols-outlined" aria-hidden="true">search</span>
+              <input id="menu-item-search" type="search" autocomplete="off" placeholder="Search dishes..."
+                aria-label="Search menu items">
+            </label>
+            <div class="directory-sort menu-sort" id="menu-sort-group" role="group" aria-label="Sort menu items">
+              <span class="directory-sort-label">
+                <span class="directory-sort-label-desktop" id="menu-sort-label-desktop">Sort by:</span>
+                <span class="directory-sort-label-mobile" id="menu-sort-label-mobile">Sort:</span>
+              </span>
+              <div class="directory-sort-options" id="menu-sort-options"></div>
+              <button class="sort-order-toggle" id="menu-sort-order" type="button" data-sort-order="asc"
+                aria-label="Toggle menu sort order">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span>
+                <span id="menu-sort-order-label">Asc</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="menu-items-grid" id="menu-items" aria-live="polite"></div>
+          <nav class="directory-pagination menu-pagination" id="menu-pagination" aria-label="Menu items pagination"
+            hidden></nav>
+          <section class="menu-empty-state" id="menu-empty-state" aria-labelledby="menu-empty-title" hidden>
+            <h3 id="menu-empty-title"></h3>
+            <p id="menu-empty-description"></p>
+            <button class="menu-empty-action" id="menu-clear-filter" type="button">Show all dishes</button>
+          </section>
+        </section>
+
+        <section class="menu-reviews-section" id="menu-reviews-section" aria-labelledby="menu-reviews-title">
+          <div class="menu-reviews-header">
+            <div>
+              <h2 class="menu-reviews-title" id="menu-reviews-title">Ratings &amp; Reviews</h2>
+              <p class="menu-reviews-subtitle" id="menu-reviews-subtitle"></p>
+            </div>
+            <div class="menu-reviews-summary" id="menu-reviews-summary">
+              <span class="menu-reviews-avg" id="menu-reviews-avg">0.0</span>
+              <div class="menu-reviews-summary-meta">
+                <div class="menu-reviews-summary-stars" id="menu-reviews-summary-stars" aria-hidden="true"></div>
+                <span class="menu-reviews-total" id="menu-reviews-total"></span>
               </div>
             </div>
-            <button class="menu-restaurant-favorite" id="menu-restaurant-favorite" type="button" aria-label="Add to favorites" aria-pressed="false">
+          </div>
+
+          <form class="menu-review-form" id="menu-review-form" novalidate>
+            <h3 class="menu-review-form-title" id="menu-review-form-title">Leave a Review</h3>
+            <div class="menu-review-field menu-review-rating-field">
+              <span id="menu-review-rating-label">Your Rating</span>
+              <div class="star-rating-input" id="menu-review-stars" role="radiogroup" aria-required="true"
+                aria-label="Select rating from 1 to 5 stars">
+                <button type="button" class="star-rating-btn" data-star-value="1" role="radio" aria-checked="false"
+                  aria-label="1 star"><span class="material-symbols-outlined" aria-hidden="true">star</span></button>
+                <button type="button" class="star-rating-btn" data-star-value="2" role="radio" aria-checked="false"
+                  aria-label="2 stars"><span class="material-symbols-outlined" aria-hidden="true">star</span></button>
+                <button type="button" class="star-rating-btn" data-star-value="3" role="radio" aria-checked="false"
+                  aria-label="3 stars"><span class="material-symbols-outlined" aria-hidden="true">star</span></button>
+                <button type="button" class="star-rating-btn" data-star-value="4" role="radio" aria-checked="false"
+                  aria-label="4 stars"><span class="material-symbols-outlined" aria-hidden="true">star</span></button>
+                <button type="button" class="star-rating-btn" data-star-value="5" role="radio" aria-checked="false"
+                  aria-label="5 stars"><span class="material-symbols-outlined" aria-hidden="true">star</span></button>
+              </div>
+            </div>
+            <label class="menu-review-field">
+              <span id="menu-review-comment-label">Your Comment (Optional)</span>
+              <textarea id="menu-review-comment" rows="3" maxlength="500"
+                placeholder="Share what you liked about the food or service..."></textarea>
+            </label>
+            <div class="menu-review-form-footer">
+              <p class="menu-review-form-feedback" id="menu-review-form-feedback" role="status" aria-live="polite"
+                hidden></p>
+              <button class="menu-review-submit" id="menu-review-submit" type="submit">
+                <span class="material-symbols-outlined menu-review-submit-icon" aria-hidden="true">send</span>
+                <span id="menu-review-submit-label">Post Review</span>
+              </button>
+            </div>
+          </form>
+
+          <div class="menu-comments-list" id="menu-comments-list" aria-live="polite"></div>
+          <nav class="directory-pagination menu-comments-pagination" id="menu-comments-pagination"
+            aria-label="Reviews pagination" hidden></nav>
+        </section>
+
+        <section class="menu-location" aria-labelledby="menu-location-title">
+          <div class="menu-map-preview" id="menu-map-preview" dir="ltr">
+            <iframe class="menu-map-frame" id="menu-map-frame" title="" loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          </div>
+          <div class="menu-location-copy">
+            <h2 id="menu-location-title">Location</h2>
+            <p class="menu-location-address">
+              <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+              <span id="menu-location-address"></span>
+            </p>
+            <a class="menu-directions" id="menu-directions" target="_blank" rel="noopener noreferrer">
+              <span class="material-symbols-outlined" aria-hidden="true">near_me</span>
+              <span id="menu-directions-label">Get Directions</span>
+            </a>
+          </div>
+        </section>
+
+        <p class="sr-only" id="menu-cart-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <section class="menu-unavailable" id="menu-unavailable" aria-labelledby="menu-unavailable-title" hidden>
+        <h1 id="menu-unavailable-title">Menu not available yet</h1>
+        <p id="menu-unavailable-description">This restaurant has not added its menu yet. Browse another restaurant
+          instead.</p>
+        <a class="primary-action" id="menu-unavailable-action" href="#restaurants">Browse Restaurants</a>
+      </section>
+    </div>
+  </main>
+
+  <main class="food-detail-page" id="food-detail-page" hidden>
+    <div class="food-detail-main">
+      <a class="food-detail-back" id="food-detail-back" href="#restaurants">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        <span id="food-detail-back-label">Back to Menu</span>
+      </a>
+
+      <section class="food-detail-layout food-detail-content" id="food-detail-content" hidden
+        aria-labelledby="food-detail-title">
+        <div class="food-detail-media">
+          <div class="food-detail-media-inner">
+            <img class="food-detail-image" id="food-detail-image" src="" alt="">
+          </div>
+        </div>
+
+        <div class="food-detail-copy">
+          <div class="food-detail-meta">
+            <span class="food-detail-category" id="food-detail-category"></span>
+          </div>
+
+          <div class="food-detail-title-row">
+            <h1 class="food-detail-title" id="food-detail-title"></h1>
+            <span class="food-detail-price" id="food-detail-price"></span>
+          </div>
+          <p class="food-detail-description" id="food-detail-description"></p>
+
+          <section class="food-detail-ingredients" id="food-detail-ingredients"
+            aria-labelledby="food-detail-ingredients-title">
+            <h2 id="food-detail-ingredients-title">Ingredients</h2>
+            <ul class="food-detail-ingredient-list" id="food-detail-ingredient-list"></ul>
+          </section>
+
+          <div class="food-detail-order" id="food-detail-order">
+            <div class="food-detail-order-control" id="food-detail-order-control">
+              <button class="food-detail-add" id="food-detail-add" type="button" data-food-action="add">
+                <span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span>
+                <span id="food-detail-add-label">Add to Cart</span>
+              </button>
+            </div>
+            <button class="food-detail-favorite" id="food-detail-favorite" type="button" aria-label="Add to favorites"
+              aria-pressed="false">
               <svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M12 20.65l-1.35-1.23C5.4 14.66 2 11.57 2 7.8 2 4.72 4.42 2.3 7.5 2.3c1.74 0 3.41.81 4.5 2.09 1.09-1.28 2.76-2.09 4.5-2.09 3.08 0 5.5 2.42 5.5 5.5 0 3.77-3.4 6.86-8.65 11.63L12 20.65z"></path>
+                <path
+                  d="M12 20.65l-1.35-1.23C5.4 14.66 2 11.57 2 7.8 2 4.72 4.42 2.3 7.5 2.3c1.74 0 3.41.81 4.5 2.09 1.09-1.28 2.76-2.09 4.5-2.09 3.08 0 5.5 2.42 5.5 5.5 0 3.77-3.4 6.86-8.65 11.63L12 20.65z">
+                </path>
               </svg>
             </button>
-          </section>
+          </div>
 
-          <section
-            class="menu-banner-gallery"
-            id="menu-banner-gallery"
-            aria-label="Restaurant highlights"
-            aria-roledescription="carousel"
-          >
-            <div class="menu-banner-stage" id="menu-banner-stage" dir="ltr">
-              <div class="menu-banner-track" id="menu-banner-track"></div>
-              <button
-                class="menu-banner-arrow menu-banner-arrow-previous"
-                type="button"
-                data-menu-banner-step="-1"
-                aria-label="Show previous restaurant photo"
-              >
-                <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
-              </button>
-              <button
-                class="menu-banner-arrow menu-banner-arrow-next"
-                type="button"
-                data-menu-banner-step="1"
-                aria-label="Show next restaurant photo"
-              >
-                <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-              </button>
+          <div class="food-detail-confirmation" id="food-detail-confirmation" role="status" aria-live="polite" hidden>
+            <span class="food-detail-confirmation-message">
+              <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+              <span id="food-detail-confirmation-label"></span>
+            </span>
+            <a id="food-detail-view-cart" href="#cart">View Cart</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="menu-unavailable food-detail-unavailable" id="food-detail-unavailable"
+        aria-labelledby="food-detail-unavailable-title" hidden>
+        <h1 id="food-detail-unavailable-title">Dish not found</h1>
+        <p id="food-detail-unavailable-description">We could not find this dish. Browse the menu to choose another one.
+        </p>
+        <a class="primary-action" id="food-detail-unavailable-action" href="#restaurants">Browse Restaurants</a>
+      </section>
+    </div>
+  </main>
+
+  <main class="about-page" id="about-page" hidden>
+    <div class="about-main">
+      <section class="about-hero" aria-labelledby="about-title">
+        <div class="about-hero-copy">
+          <div class="about-eyebrow" id="about-eyebrow">
+            <span class="material-symbols-outlined" aria-hidden="true">qr_code_2</span>
+            <span id="about-eyebrow-label">Your Neighborhood Dining Hub</span>
+          </div>
+          <h1 class="about-title" id="about-title"></h1>
+          <p class="about-description" id="about-description"></p>
+          <a class="primary-action about-action" id="about-action" href="#restaurants">
+            <span id="about-action-label"></span>
+            <img src="assets/figma/icon-1.svg" width="16" height="16" alt="">
+          </a>
+        </div>
+        <div class="about-media">
+          <div class="about-media-inner">
+            <img id="about-image" src="assets/figma/hero.webp" alt="">
+          </div>
+        </div>
+      </section>
+
+      <section class="about-features" aria-labelledby="about-features-title">
+        <header class="about-section-heading">
+          <h2 id="about-features-title"></h2>
+          <p id="about-features-description"></p>
+        </header>
+        <div class="about-feature-grid" id="about-feature-list"></div>
+      </section>
+
+      <section class="about-languages" id="about-languages" aria-labelledby="about-languages-title">
+        <div class="about-languages-card">
+          <div class="about-languages-header">
+            <div class="about-languages-copy">
+              <h2 class="about-languages-title" id="about-languages-title">Made for Every Diner, Anywhere</h2>
+              <p class="about-languages-description" id="about-languages-description">Enjoy the same smooth experience
+                on your phone, tablet, or computer—in seven languages.</p>
             </div>
-            <div
-              class="menu-banner-indicators"
-              id="menu-banner-indicators"
-              role="group"
-              aria-label="Choose a restaurant photo"
-            ></div>
-          </section>
+            <div class="about-device-pills" id="about-device-pills"></div>
+          </div>
+          <div class="about-language-pills" id="about-language-pills" aria-label="Supported languages"></div>
+        </div>
+      </section>
 
-          <section aria-labelledby="menu-section-title">
-            <div class="menu-toolbar">
-              <h2 class="menu-section-title" id="menu-section-title">Menu Items</h2>
-              <div class="menu-filter-list" id="menu-filter-list" role="group" aria-label="Filter menu items"></div>
-              <div class="menu-view-toggle" id="menu-view-toggle" role="group" aria-label="Menu layout">
-                <button class="menu-view-button" type="button" data-menu-view="grid" aria-pressed="true">
-                  <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>
-                  <span id="menu-view-grid-label">Grid</span>
-                </button>
-                <button class="menu-view-button" type="button" data-menu-view="list" aria-pressed="false">
-                  <span class="material-symbols-outlined" aria-hidden="true">view_list</span>
-                  <span id="menu-view-list-label">List</span>
-                </button>
-              </div>
+      <section class="about-contact" aria-labelledby="about-contact-title">
+        <header class="about-section-heading">
+          <h2 id="about-contact-title"></h2>
+          <p id="about-contact-description"></p>
+        </header>
+        <div class="about-contact-grid" id="about-contact-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <main class="cart-page" id="cart-page" hidden>
+    <div class="cart-main">
+      <header class="cart-header">
+        <h1 class="cart-title" id="cart-title"></h1>
+        <p class="cart-description" id="cart-description"></p>
+      </header>
+
+      <div class="cart-layout" id="cart-layout">
+        <section class="cart-item-list" id="cart-item-list" aria-label="Items in your cart"></section>
+        <aside class="cart-summary" id="cart-summary" aria-labelledby="cart-summary-title">
+          <h2 class="cart-summary-title" id="cart-summary-title"></h2>
+          <div class="cart-summary-lines">
+            <div class="cart-summary-row">
+              <span id="cart-subtotal-label"></span>
+              <span class="cart-summary-value" id="cart-subtotal-value"></span>
             </div>
-
-            <div class="menu-search-sort-bar">
-              <label class="directory-search menu-search">
-                <span class="material-symbols-outlined" aria-hidden="true">search</span>
-                <input id="menu-item-search" type="search" autocomplete="off" placeholder="Search dishes..." aria-label="Search menu items">
-              </label>
-              <div class="directory-sort menu-sort" id="menu-sort-group" role="group" aria-label="Sort menu items">
-                <span class="directory-sort-label">
-                  <span class="directory-sort-label-desktop" id="menu-sort-label-desktop">Sort by:</span>
-                  <span class="directory-sort-label-mobile" id="menu-sort-label-mobile">Sort:</span>
-                </span>
-                <div class="directory-sort-options" id="menu-sort-options"></div>
-                <button class="sort-order-toggle" id="menu-sort-order" type="button" data-sort-order="asc" aria-label="Toggle menu sort order">
-                  <span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span>
-                  <span id="menu-sort-order-label">Asc</span>
-                </button>
-              </div>
+            <div class="cart-summary-row">
+              <span id="cart-tax-label"></span>
+              <span class="cart-summary-value" id="cart-tax-value"></span>
             </div>
+          </div>
+          <div class="cart-total">
+            <span class="cart-total-label" id="cart-total-label">Total</span>
+            <span class="cart-total-value" id="cart-total-value"></span>
+          </div>
+          <div class="cart-clear-wrap">
+            <button class="cart-clear" id="cart-clear" type="button" data-cart-action="clear">
+              <span class="material-symbols-outlined" aria-hidden="true">delete_sweep</span>
+              <span id="cart-clear-label">Clear Cart</span>
+            </button>
+          </div>
+        </aside>
+      </div>
 
-            <div class="menu-items-grid" id="menu-items" aria-live="polite"></div>
-            <nav class="directory-pagination menu-pagination" id="menu-pagination" aria-label="Menu items pagination" hidden></nav>
-            <section class="menu-empty-state" id="menu-empty-state" aria-labelledby="menu-empty-title" hidden>
-              <h3 id="menu-empty-title"></h3>
-              <p id="menu-empty-description"></p>
-              <button class="menu-empty-action" id="menu-clear-filter" type="button">Show all dishes</button>
-            </section>
-          </section>
+      <section class="cart-empty-state" id="cart-empty-state" aria-labelledby="cart-empty-title" hidden>
+        <div class="cart-empty-icon" aria-hidden="true">
+          <span class="material-symbols-outlined">shopping_cart</span>
+        </div>
+        <h2 class="cart-empty-title" id="cart-empty-title"></h2>
+        <p class="cart-empty-description" id="cart-empty-description"></p>
+        <a class="primary-action cart-empty-action" id="cart-empty-action" href="#restaurants"></a>
+      </section>
+    </div>
+  </main>
 
-          <section class="menu-reviews-section" id="menu-reviews-section" aria-labelledby="menu-reviews-title">
-            <div class="menu-reviews-header">
-              <div>
-                <h2 class="menu-reviews-title" id="menu-reviews-title">Ratings &amp; Reviews</h2>
-                <p class="menu-reviews-subtitle" id="menu-reviews-subtitle"></p>
-              </div>
-              <div class="menu-reviews-summary" id="menu-reviews-summary">
-                <span class="menu-reviews-avg" id="menu-reviews-avg">0.0</span>
-                <div class="menu-reviews-summary-meta">
-                  <div class="menu-reviews-summary-stars" id="menu-reviews-summary-stars" aria-hidden="true"></div>
-                  <span class="menu-reviews-total" id="menu-reviews-total"></span>
+  <main class="favorites-page" id="favorites-page" hidden>
+    <div class="favorites-main">
+      <header class="favorites-header">
+        <div class="favorites-header-copy">
+          <h1 class="favorites-title" id="favorites-title">Your Favorites</h1>
+          <p class="favorites-description" id="favorites-description">Quickly revisit saved restaurants and dishes, add
+            them to your cart, or update your list.</p>
+        </div>
+
+        <div class="favorites-tabs" id="favorites-tabs" role="tablist" aria-label="Favorite categories">
+          <button class="favorites-tab is-active" id="favorites-tab-restaurants" type="button" role="tab"
+            aria-selected="true" data-favorites-tab="restaurants">
+            <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
+            <span id="favorites-tab-restaurants-label">Restaurants</span>
+            <span class="favorites-tab-count" id="favorites-restaurants-count">0</span>
+          </button>
+          <button class="favorites-tab" id="favorites-tab-dishes" type="button" role="tab" aria-selected="false"
+            data-favorites-tab="dishes">
+            <span class="material-symbols-outlined" aria-hidden="true">ramen_dining</span>
+            <span id="favorites-tab-dishes-label">Dishes</span>
+            <span class="favorites-tab-count" id="favorites-dishes-count">0</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="favorites-grid" id="favorites-grid" aria-live="polite"></section>
+
+      <section class="favorites-auth-gate" id="favorites-auth-gate" aria-labelledby="favorites-auth-gate-title" hidden>
+        <div class="favorites-empty-icon favorites-auth-gate-icon" aria-hidden="true">
+          <svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              d="M12 20.65l-1.35-1.23C5.4 14.66 2 11.57 2 7.8 2 4.72 4.42 2.3 7.5 2.3c1.74 0 3.41.81 4.5 2.09 1.09-1.28 2.76-2.09 4.5-2.09 3.08 0 5.5 2.42 5.5 5.5 0 3.77-3.4 6.86-8.65 11.63L12 20.65z">
+            </path>
+          </svg>
+        </div>
+        <h2 class="favorites-empty-title" id="favorites-auth-gate-title">Log in to view your favorites</h2>
+        <p class="favorites-empty-description" id="favorites-auth-gate-description">Log in to save your favorite
+          restaurants and dishes and access them anytime.</p>
+        <a class="primary-action favorites-auth-gate-action" id="favorites-auth-gate-action" href="#login">Go to
+          Login</a>
+      </section>
+
+      <section class="favorites-empty-state" id="favorites-empty-state" aria-labelledby="favorites-empty-title" hidden>
+        <div class="favorites-empty-icon" aria-hidden="true">
+          <svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              d="M12 20.65l-1.35-1.23C5.4 14.66 2 11.57 2 7.8 2 4.72 4.42 2.3 7.5 2.3c1.74 0 3.41.81 4.5 2.09 1.09-1.28 2.76-2.09 4.5-2.09 3.08 0 5.5 2.42 5.5 5.5 0 3.77-3.4 6.86-8.65 11.63L12 20.65z">
+            </path>
+          </svg>
+        </div>
+        <h2 class="favorites-empty-title" id="favorites-empty-title">No favorite restaurants yet</h2>
+        <p class="favorites-empty-description" id="favorites-empty-description">Tap the heart icon on any restaurant
+          card to save it here for quick access.</p>
+        <a class="primary-action favorites-empty-action" id="favorites-empty-action" href="#restaurants">Browse
+          Restaurants</a>
+      </section>
+    </div>
+  </main>
+
+  <!-- 14. Profile (Account Info) -->
+  <main class="profile-page" id="profile-page" hidden>
+    <div class="profile-main">
+      <header class="profile-header">
+        <h1 class="profile-title" id="profile-title" data-auth-i18n="profileTitle">Account Info</h1>
+        <p class="profile-subtitle" id="profile-subtitle" data-auth-i18n="profileSubtitle">View your account details,
+          check your sign-in method, and update your username or phone number.</p>
+      </header>
+
+      <section class="profile-layout" id="profile-layout" aria-labelledby="profile-title">
+        <div class="profile-sidebar">
+          <article class="profile-card profile-identity-card">
+            <div class="profile-avatar" id="profile-avatar" aria-hidden="true">MR</div>
+            <div class="profile-identity-copy">
+              <h2 class="profile-identity-name" id="profile-display-name">User</h2>
+              <p class="profile-identity-email" id="profile-display-email" dir="auto"></p>
+            </div>
+          </article>
+
+          <article class="profile-card profile-signin-card" aria-labelledby="profile-signin-title">
+            <h2 class="profile-card-heading" id="profile-signin-title" data-auth-i18n="profileSignInMethodTitle">Login
+              Method</h2>
+            <div class="profile-signin-box" id="profile-signin-box">
+              <div class="profile-signin-row">
+                <div class="profile-signin-icon-wrap" id="profile-signin-icon-wrap" aria-hidden="true">
+                  <span class="material-symbols-outlined" id="profile-signin-icon-mail">mail</span>
+                  <img id="profile-signin-icon-google" src="assets/figma/icon-google.svg" width="18" height="18" alt=""
+                    hidden>
+                </div>
+                <div class="profile-signin-meta">
+                  <p class="profile-signin-provider" id="profile-signin-provider" data-auth-i18n="profileProviderEmail">
+                    Email &amp; Password</p>
+                  <p class="profile-signin-status" data-auth-i18n="profileCurrentlySignedIn">Currently logged in</p>
                 </div>
               </div>
+              <p class="profile-signin-desc" id="profile-signin-desc" data-auth-i18n="profileProviderEmailDesc">You
+                logged in using your email address and password.</p>
+              <button class="profile-change-password-link" id="profile-change-password-link" type="button">
+                <span class="material-symbols-outlined" aria-hidden="true">key</span>
+                <span id="profile-change-password-label" data-auth-i18n="profileChangePasswordLink">Change
+                  password</span>
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <div class="profile-content-col">
+          <section class="profile-card profile-form-card" aria-labelledby="profile-personal-title">
+            <div class="profile-form-header">
+              <h2 class="profile-form-title" id="profile-personal-title" data-auth-i18n="profilePersonalTitle">Personal
+                Information</h2>
+              <p class="profile-form-subtitle" data-auth-i18n="profilePersonalSubtitle">You can update your username and
+                phone number below. Your email address is fixed for your account.</p>
             </div>
 
-            <form class="menu-review-form" id="menu-review-form" novalidate>
-              <h3 class="menu-review-form-title" id="menu-review-form-title">Leave a Review</h3>
-              <div class="menu-review-field menu-review-rating-field">
-                <span id="menu-review-rating-label">Your Rating</span>
-                <div class="star-rating-input" id="menu-review-stars" role="radiogroup" aria-required="true" aria-label="Select rating from 1 to 5 stars">
-                  <button type="button" class="star-rating-btn" data-star-value="1" role="radio" aria-checked="false" aria-label="1 star"><span class="material-symbols-outlined" aria-hidden="true">star</span></button>
-                  <button type="button" class="star-rating-btn" data-star-value="2" role="radio" aria-checked="false" aria-label="2 stars"><span class="material-symbols-outlined" aria-hidden="true">star</span></button>
-                  <button type="button" class="star-rating-btn" data-star-value="3" role="radio" aria-checked="false" aria-label="3 stars"><span class="material-symbols-outlined" aria-hidden="true">star</span></button>
-                  <button type="button" class="star-rating-btn" data-star-value="4" role="radio" aria-checked="false" aria-label="4 stars"><span class="material-symbols-outlined" aria-hidden="true">star</span></button>
-                  <button type="button" class="star-rating-btn" data-star-value="5" role="radio" aria-checked="false" aria-label="5 stars"><span class="material-symbols-outlined" aria-hidden="true">star</span></button>
+            <form class="profile-form" id="profile-form" novalidate>
+              <div class="profile-field">
+                <div class="profile-label-row">
+                  <label class="profile-label" for="profile-email-input" data-auth-i18n="emailLabel">Email
+                    Address</label>
+                  <span class="profile-locked-badge">
+                    <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+                    <span data-auth-i18n="profileLockedBadge">Locked</span>
+                  </span>
+                </div>
+                <div class="profile-input-wrap is-locked">
+                  <span class="material-symbols-outlined profile-input-icon" aria-hidden="true">mail</span>
+                  <input class="profile-input profile-input-locked" id="profile-email-input" type="email" dir="auto"
+                    readonly disabled>
+                </div>
+                <p class="profile-field-hint" data-auth-i18n="profileEmailHint">Your email address is tied to your login
+                  and cannot be changed.</p>
+              </div>
+
+              <div class="profile-editable-grid">
+                <div class="profile-field">
+                  <label class="profile-label" for="profile-username-input"
+                    data-auth-i18n="usernameLabel">Username</label>
+                  <div class="profile-input-wrap">
+                    <span class="material-symbols-outlined profile-input-icon is-brand" aria-hidden="true">person</span>
+                    <input class="profile-input" id="profile-username-input" name="username" type="text" dir="auto"
+                      autocomplete="name" data-auth-placeholder="usernamePlaceholder" placeholder="Your name" required>
+                  </div>
+                </div>
+
+                <div class="profile-field">
+                  <label class="profile-label" for="profile-phone-input" data-auth-i18n="phoneLabel">Phone
+                    Number</label>
+                  <div class="profile-input-wrap">
+                    <span class="material-symbols-outlined profile-input-icon is-brand" aria-hidden="true">call</span>
+                    <input class="profile-input profile-input-mono" id="profile-phone-input" name="phone" type="tel"
+                      dir="ltr" autocomplete="tel" data-auth-placeholder="phonePlaceholder"
+                      placeholder="+1 (555) 123-4567" required>
+                  </div>
                 </div>
               </div>
-              <label class="menu-review-field">
-                <span id="menu-review-comment-label">Your Comment (Optional)</span>
-                <textarea id="menu-review-comment" rows="3" maxlength="500" placeholder="Share what you liked about the food or service..."></textarea>
-              </label>
-              <div class="menu-review-form-footer">
-                <p class="menu-review-form-feedback" id="menu-review-form-feedback" role="status" aria-live="polite" hidden></p>
-                <button class="menu-review-submit" id="menu-review-submit" type="submit">
-                  <span class="material-symbols-outlined menu-review-submit-icon" aria-hidden="true">send</span>
-                  <span id="menu-review-submit-label">Post Review</span>
+
+              <p class="auth-feedback" id="profile-feedback" role="status" aria-live="polite" hidden></p>
+
+              <div class="profile-form-actions">
+                <button class="profile-reset-btn" id="profile-reset-btn" type="button" data-auth-i18n="profileResetBtn"
+                  disabled>Reset</button>
+                <button class="profile-save-btn" id="profile-save-btn" type="submit" disabled>
+                  <span class="auth-btn-spinner" aria-hidden="true" hidden></span>
+                  <span class="material-symbols-outlined profile-save-icon" aria-hidden="true">save</span>
+                  <span id="profile-save-label" data-auth-i18n="profileSaveBtn">Save Changes</span>
                 </button>
               </div>
             </form>
-
-            <div class="menu-comments-list" id="menu-comments-list" aria-live="polite"></div>
-            <nav class="directory-pagination menu-comments-pagination" id="menu-comments-pagination" aria-label="Reviews pagination" hidden></nav>
           </section>
 
-          <section class="menu-location" aria-labelledby="menu-location-title">
-            <div class="menu-map-preview" id="menu-map-preview" dir="ltr">
-              <iframe class="menu-map-frame" id="menu-map-frame" title="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          <section class="profile-card profile-danger-card" aria-labelledby="profile-delete-title">
+            <div class="profile-danger-copy">
+              <h2 class="profile-danger-title" id="profile-delete-title" data-auth-i18n="profileDeleteTitle">Delete
+                Account</h2>
+              <p class="profile-danger-desc" data-auth-i18n="profileDeleteDesc">Permanently delete your RestoQR account,
+                saved favorites, and profile data. This action cannot be undone.</p>
             </div>
-            <div class="menu-location-copy">
-              <h2 id="menu-location-title">Location</h2>
-              <p class="menu-location-address">
-                <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
-                <span id="menu-location-address"></span>
-              </p>
-              <a class="menu-directions" id="menu-directions" target="_blank" rel="noopener noreferrer">
-                <span class="material-symbols-outlined" aria-hidden="true">near_me</span>
-                <span id="menu-directions-label">Get Directions</span>
-              </a>
-            </div>
+            <button class="profile-delete-btn" id="profile-delete-btn" type="button">
+              <span class="material-symbols-outlined" aria-hidden="true">delete_forever</span>
+              <span data-auth-i18n="profileDeleteBtn">Delete Account</span>
+            </button>
           </section>
+        </div>
+      </section>
+    </div>
+  </main>
 
-          <p class="sr-only" id="menu-cart-status" role="status" aria-live="polite"></p>
+  <!-- 7. Login -->
+  <main class="auth-page" id="login-page" hidden>
+    <div class="auth-stack">
+      <section class="auth-card" aria-labelledby="auth-login-title">
+        <header class="auth-header">
+          <h1 class="auth-title" id="auth-login-title" data-auth-i18n="loginTitle">Welcome back</h1>
+          <p class="auth-subtitle" id="auth-login-subtitle" data-auth-i18n="loginSubtitle">Log in to save your favorite
+            local spots and access your order list.</p>
+        </header>
+
+        <button class="auth-secondary-btn" type="button" data-auth-google="login">
+          <img src="assets/figma/icon-google.svg" width="20" height="20" alt="">
+          <span data-auth-i18n="continueWithGoogle">Continue with Google</span>
+        </button>
+
+        <div class="auth-divider" role="separator">
+          <span data-auth-i18n="orSignInEmail">or log in with email</span>
         </div>
 
-        <section class="menu-unavailable" id="menu-unavailable" aria-labelledby="menu-unavailable-title" hidden>
-          <h1 id="menu-unavailable-title">Menu not available yet</h1>
-          <p id="menu-unavailable-description">This restaurant has not added its menu yet. Browse another restaurant instead.</p>
-          <a class="primary-action" id="menu-unavailable-action" href="#restaurants">Browse Restaurants</a>
-        </section>
-      </div>
-    </main>
+        <form class="auth-form" id="auth-login-form" novalidate>
+          <div class="auth-field">
+            <label class="auth-label" for="auth-login-email" data-auth-i18n="emailLabel">Email address</label>
+            <input class="auth-input" id="auth-login-email" name="email" type="email" dir="auto" autocomplete="email"
+              placeholder="you@example.com" data-auth-placeholder="emailPlaceholder" required>
+          </div>
 
-    <main class="food-detail-page" id="food-detail-page" hidden>
-      <div class="food-detail-main">
-        <a class="food-detail-back" id="food-detail-back" href="#restaurants">
+          <div class="auth-field">
+            <div class="auth-label-row">
+              <label class="auth-label" for="auth-login-password" data-auth-i18n="passwordLabel">Password</label>
+              <a class="auth-forgot-link" href="#forgot-password" data-auth-i18n="forgotPasswordLink">Forgot
+                password?</a>
+            </div>
+            <div class="auth-input-wrap">
+              <input class="auth-input auth-input-password" id="auth-login-password" name="password" type="password"
+                autocomplete="current-password" placeholder="Enter your password"
+                data-auth-placeholder="passwordPlaceholder" required>
+              <button class="auth-password-toggle" type="button" data-password-toggle="auth-login-password"
+                aria-label="Show password" aria-pressed="false">
+                <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <p class="auth-feedback" id="auth-login-feedback" role="status" aria-live="polite" hidden></p>
+
+          <button class="auth-primary-btn" id="auth-login-submit" type="submit">
+            <span class="auth-btn-spinner" aria-hidden="true" hidden></span>
+            <span class="material-symbols-outlined auth-btn-icon auth-login-btn-icon" aria-hidden="true">login</span>
+            <span id="auth-login-submit-label" data-auth-i18n="signInBtn">Login</span>
+          </button>
+        </form>
+
+        <button class="auth-secondary-btn" id="auth-guest-btn" type="button">
+          <span class="material-symbols-outlined auth-btn-icon" aria-hidden="true">person</span>
+          <span data-auth-i18n="loginAsGuest">Login as Guest</span>
+        </button>
+
+        <p class="auth-footer-text">
+          <span data-auth-i18n="noAccountPrompt">Don't have an account?</span> <a class="auth-link" href="#signup"
+            data-auth-i18n="signUpLink">Sign up</a>
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <!-- 8. Sign Up -->
+  <main class="auth-page" id="signup-page" hidden>
+    <div class="auth-stack">
+      <section class="auth-card" aria-labelledby="auth-signup-title">
+        <header class="auth-header">
+          <h1 class="auth-title" id="auth-signup-title" data-auth-i18n="signupTitle">Create your account</h1>
+          <p class="auth-subtitle" id="auth-signup-subtitle" data-auth-i18n="signupSubtitle">Join RestoQR to save
+            favorite restaurants and keep your order list handy.</p>
+        </header>
+
+        <button class="auth-secondary-btn" type="button" data-auth-google="signup">
+          <img src="assets/figma/icon-google.svg" width="20" height="20" alt="">
+          <span data-auth-i18n="signUpWithGoogle">Sign up with Google</span>
+        </button>
+
+        <div class="auth-divider" role="separator">
+          <span data-auth-i18n="orSignUpEmail">or sign up with email</span>
+        </div>
+
+        <form class="auth-form" id="auth-signup-form" novalidate>
+          <div class="auth-field">
+            <label class="auth-label" for="auth-signup-username" data-auth-i18n="usernameLabel">Username</label>
+            <input class="auth-input" id="auth-signup-username" name="username" type="text" dir="auto"
+              autocomplete="username" placeholder="nadia_k" data-auth-placeholder="usernamePlaceholder" required>
+          </div>
+
+          <div class="auth-field">
+            <label class="auth-label" for="auth-signup-phone" data-auth-i18n="phoneLabel">Phone number</label>
+            <input class="auth-input" id="auth-signup-phone" name="phone" type="tel" dir="auto" autocomplete="tel"
+              placeholder="+1 (555) 234-5678" data-auth-placeholder="phonePlaceholder" required>
+          </div>
+
+          <div class="auth-field">
+            <label class="auth-label" for="auth-signup-email" data-auth-i18n="emailLabel">Email address</label>
+            <input class="auth-input" id="auth-signup-email" name="email" type="email" dir="auto" autocomplete="email"
+              placeholder="you@example.com" data-auth-placeholder="emailPlaceholder" required>
+          </div>
+
+          <div class="auth-field">
+            <label class="auth-label" for="auth-signup-password" data-auth-i18n="passwordLabel">Password</label>
+            <div class="auth-input-wrap">
+              <input class="auth-input auth-input-password" id="auth-signup-password" name="password" type="password"
+                autocomplete="new-password" placeholder="Create a password"
+                data-auth-placeholder="createPasswordPlaceholder" required>
+              <button class="auth-password-toggle" type="button" data-password-toggle="auth-signup-password"
+                aria-label="Show password" aria-pressed="false">
+                <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <label class="auth-label" for="auth-signup-confirm" data-auth-i18n="confirmPasswordLabel">Confirm
+              password</label>
+            <div class="auth-input-wrap">
+              <input class="auth-input auth-input-password" id="auth-signup-confirm" name="confirmPassword"
+                type="password" autocomplete="new-password" placeholder="Re-enter your password"
+                data-auth-placeholder="confirmPasswordPlaceholder" required>
+              <button class="auth-password-toggle" type="button" data-password-toggle="auth-signup-confirm"
+                aria-label="Show confirm password" aria-pressed="false">
+                <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <p class="auth-feedback" id="auth-signup-feedback" role="status" aria-live="polite" hidden></p>
+
+          <button class="auth-primary-btn" id="auth-signup-submit" type="submit">
+            <span class="auth-btn-spinner" aria-hidden="true" hidden></span>
+            <span id="auth-signup-submit-label" data-auth-i18n="createAccountBtn">Create Account</span>
+          </button>
+        </form>
+
+        <p class="auth-footer-text">
+          <span data-auth-i18n="hasAccountPrompt">Already have an account?</span> <a class="auth-link" href="#login"
+            data-auth-i18n="signInLink">Login</a>
+        </p>
+      </section>
+
+      <aside class="auth-owner-callout" aria-labelledby="auth-owner-title">
+        <div class="auth-owner-header">
+          <div class="auth-owner-icon" aria-hidden="true">
+            <span class="material-symbols-outlined">storefront</span>
+          </div>
+          <div class="auth-owner-copy">
+            <h2 class="auth-owner-title" id="auth-owner-title" data-auth-i18n="ownerTitle">Are you a restaurant owner?
+            </h2>
+            <p class="auth-owner-description" data-auth-i18n="ownerDescription">Manage your menu, dishes, and opening
+              hours directly from the RestoQR Partner app on Android.</p>
+          </div>
+        </div>
+        <a class="auth-play-btn" href="https://play.google.com/store" target="_blank" rel="noopener noreferrer">
+          <img class="auth-play-icon" src="assets/figma/icon-google-play.svg" width="16" height="16" alt="">
+          <span data-auth-i18n="googlePlayBtn">Get it on Google Play</span>
+          <span class="material-symbols-outlined auth-play-external" aria-hidden="true">open_in_new</span>
+        </a>
+      </aside>
+    </div>
+  </main>
+
+  <!-- 9. Forgot Password -->
+  <main class="auth-page" id="forgot-password-page" hidden>
+    <div class="auth-stack">
+      <section class="auth-card auth-card-centered" aria-labelledby="auth-forgot-title">
+        <a class="auth-back-link" id="auth-reset-back-link" href="#login">
           <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-          <span id="food-detail-back-label">Back to Menu</span>
+          <span id="auth-reset-back-label" data-auth-i18n="backToSignIn">Back to Login</span>
         </a>
 
-        <section class="food-detail-layout food-detail-content" id="food-detail-content" hidden aria-labelledby="food-detail-title">
-          <div class="food-detail-media">
-            <div class="food-detail-media-inner">
-              <img class="food-detail-image" id="food-detail-image" src="" alt="">
-            </div>
+        <header class="auth-header auth-header-with-icon">
+          <div class="auth-icon-badge" aria-hidden="true">
+            <span class="material-symbols-outlined">lock_reset</span>
           </div>
-
-          <div class="food-detail-copy">
-            <div class="food-detail-meta">
-              <span class="food-detail-category" id="food-detail-category"></span>
-            </div>
-
-            <div class="food-detail-title-row">
-              <h1 class="food-detail-title" id="food-detail-title"></h1>
-              <span class="food-detail-price" id="food-detail-price"></span>
-            </div>
-            <p class="food-detail-description" id="food-detail-description"></p>
-
-            <section class="food-detail-ingredients" id="food-detail-ingredients" aria-labelledby="food-detail-ingredients-title">
-              <h2 id="food-detail-ingredients-title">Ingredients</h2>
-              <ul class="food-detail-ingredient-list" id="food-detail-ingredient-list"></ul>
-            </section>
-
-            <div class="food-detail-order" id="food-detail-order">
-              <div class="food-detail-order-control" id="food-detail-order-control">
-                <button class="food-detail-add" id="food-detail-add" type="button" data-food-action="add">
-                  <span class="material-symbols-outlined" aria-hidden="true">add_shopping_cart</span>
-                  <span id="food-detail-add-label">Add to Cart</span>
-                </button>
-              </div>
-              <button class="food-detail-favorite" id="food-detail-favorite" type="button" aria-label="Add to favorites" aria-pressed="false">
-                <svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d="M12 20.65l-1.35-1.23C5.4 14.66 2 11.57 2 7.8 2 4.72 4.42 2.3 7.5 2.3c1.74 0 3.41.81 4.5 2.09 1.09-1.28 2.76-2.09 4.5-2.09 3.08 0 5.5 2.42 5.5 5.5 0 3.77-3.4 6.86-8.65 11.63L12 20.65z"></path>
-                </svg>
-              </button>
-            </div>
-
-            <div class="food-detail-confirmation" id="food-detail-confirmation" role="status" aria-live="polite" hidden>
-              <span class="food-detail-confirmation-message">
-                <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-                <span id="food-detail-confirmation-label"></span>
-              </span>
-              <a id="food-detail-view-cart" href="#cart">View Cart</a>
-            </div>
-          </div>
-        </section>
-
-        <section class="menu-unavailable food-detail-unavailable" id="food-detail-unavailable" aria-labelledby="food-detail-unavailable-title" hidden>
-          <h1 id="food-detail-unavailable-title">Dish not found</h1>
-          <p id="food-detail-unavailable-description">We could not find this dish. Browse the menu to choose another one.</p>
-          <a class="primary-action" id="food-detail-unavailable-action" href="#restaurants">Browse Restaurants</a>
-        </section>
-      </div>
-    </main>
-
-    <main class="about-page" id="about-page" hidden>
-      <div class="about-main">
-        <section class="about-hero" aria-labelledby="about-title">
-          <div class="about-hero-copy">
-            <div class="about-eyebrow" id="about-eyebrow">
-              <span class="material-symbols-outlined" aria-hidden="true">qr_code_2</span>
-              <span id="about-eyebrow-label">Your Neighborhood Dining Hub</span>
-            </div>
-            <h1 class="about-title" id="about-title"></h1>
-            <p class="about-description" id="about-description"></p>
-            <a class="primary-action about-action" id="about-action" href="#restaurants">
-              <span id="about-action-label"></span>
-              <img src="assets/figma/icon-1.svg" width="16" height="16" alt="">
-            </a>
-          </div>
-          <div class="about-media">
-            <div class="about-media-inner">
-              <img id="about-image" src="assets/figma/hero.webp" alt="">
-            </div>
-          </div>
-        </section>
-
-        <section class="about-features" aria-labelledby="about-features-title">
-          <header class="about-section-heading">
-            <h2 id="about-features-title"></h2>
-            <p id="about-features-description"></p>
-          </header>
-          <div class="about-feature-grid" id="about-feature-list"></div>
-        </section>
-
-        <section class="about-languages" id="about-languages" aria-labelledby="about-languages-title">
-          <div class="about-languages-card">
-            <div class="about-languages-header">
-              <div class="about-languages-copy">
-                <h2 class="about-languages-title" id="about-languages-title">Made for Every Diner, Anywhere</h2>
-                <p class="about-languages-description" id="about-languages-description">Enjoy the same smooth experience on your phone, tablet, or computer—in seven languages.</p>
-              </div>
-              <div class="about-device-pills" id="about-device-pills"></div>
-            </div>
-            <div class="about-language-pills" id="about-language-pills" aria-label="Supported languages"></div>
-          </div>
-        </section>
-
-        <section class="about-contact" aria-labelledby="about-contact-title">
-          <header class="about-section-heading">
-            <h2 id="about-contact-title"></h2>
-            <p id="about-contact-description"></p>
-          </header>
-          <div class="about-contact-grid" id="about-contact-list"></div>
-        </section>
-      </div>
-    </main>
-
-    <main class="cart-page" id="cart-page" hidden>
-      <div class="cart-main">
-        <header class="cart-header">
-          <h1 class="cart-title" id="cart-title"></h1>
-          <p class="cart-description" id="cart-description"></p>
-        </header>
-
-        <div class="cart-layout" id="cart-layout">
-          <section class="cart-item-list" id="cart-item-list" aria-label="Items in your cart"></section>
-          <aside class="cart-summary" id="cart-summary" aria-labelledby="cart-summary-title">
-            <h2 class="cart-summary-title" id="cart-summary-title"></h2>
-            <div class="cart-summary-lines">
-              <div class="cart-summary-row">
-                <span id="cart-subtotal-label"></span>
-                <span class="cart-summary-value" id="cart-subtotal-value"></span>
-              </div>
-              <div class="cart-summary-row">
-                <span id="cart-tax-label"></span>
-                <span class="cart-summary-value" id="cart-tax-value"></span>
-              </div>
-            </div>
-            <div class="cart-total">
-              <span class="cart-total-label" id="cart-total-label">Total</span>
-              <span class="cart-total-value" id="cart-total-value"></span>
-            </div>
-            <div class="cart-clear-wrap">
-              <button class="cart-clear" id="cart-clear" type="button" data-cart-action="clear">
-                <span class="material-symbols-outlined" aria-hidden="true">delete_sweep</span>
-                <span id="cart-clear-label">Clear Cart</span>
-              </button>
-            </div>
-          </aside>
-        </div>
-
-        <section class="cart-empty-state" id="cart-empty-state" aria-labelledby="cart-empty-title" hidden>
-          <div class="cart-empty-icon" aria-hidden="true">
-            <span class="material-symbols-outlined">shopping_cart</span>
-          </div>
-          <h2 class="cart-empty-title" id="cart-empty-title"></h2>
-          <p class="cart-empty-description" id="cart-empty-description"></p>
-          <a class="primary-action cart-empty-action" id="cart-empty-action" href="#restaurants"></a>
-        </section>
-      </div>
-    </main>
-
-    <main class="favorites-page" id="favorites-page" hidden>
-      <div class="favorites-main">
-        <header class="favorites-header">
-          <div class="favorites-header-copy">
-            <h1 class="favorites-title" id="favorites-title">Your Favorites</h1>
-            <p class="favorites-description" id="favorites-description">Quickly revisit saved restaurants and dishes, add them to your cart, or update your list.</p>
-          </div>
-
-          <div class="favorites-tabs" id="favorites-tabs" role="tablist" aria-label="Favorite categories">
-            <button
-              class="favorites-tab is-active"
-              id="favorites-tab-restaurants"
-              type="button"
-              role="tab"
-              aria-selected="true"
-              data-favorites-tab="restaurants"
-            >
-              <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
-              <span id="favorites-tab-restaurants-label">Restaurants</span>
-              <span class="favorites-tab-count" id="favorites-restaurants-count">0</span>
-            </button>
-            <button
-              class="favorites-tab"
-              id="favorites-tab-dishes"
-              type="button"
-              role="tab"
-              aria-selected="false"
-              data-favorites-tab="dishes"
-            >
-              <span class="material-symbols-outlined" aria-hidden="true">ramen_dining</span>
-              <span id="favorites-tab-dishes-label">Dishes</span>
-              <span class="favorites-tab-count" id="favorites-dishes-count">0</span>
-            </button>
+          <div class="auth-header-copy">
+            <h1 class="auth-title" id="auth-forgot-title" data-auth-i18n="forgotTitle">Forgot your password?</h1>
+            <p class="auth-subtitle" data-auth-i18n="forgotSubtitle">Enter the email address linked to your account and
+              we'll send you a verification code.</p>
           </div>
         </header>
 
-        <section class="favorites-grid" id="favorites-grid" aria-live="polite"></section>
-
-        <section class="favorites-auth-gate" id="favorites-auth-gate" aria-labelledby="favorites-auth-gate-title" hidden>
-          <div class="favorites-empty-icon favorites-auth-gate-icon" aria-hidden="true">
-            <svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M12 20.65l-1.35-1.23C5.4 14.66 2 11.57 2 7.8 2 4.72 4.42 2.3 7.5 2.3c1.74 0 3.41.81 4.5 2.09 1.09-1.28 2.76-2.09 4.5-2.09 3.08 0 5.5 2.42 5.5 5.5 0 3.77-3.4 6.86-8.65 11.63L12 20.65z"></path>
-            </svg>
-          </div>
-          <h2 class="favorites-empty-title" id="favorites-auth-gate-title">Log in to view your favorites</h2>
-          <p class="favorites-empty-description" id="favorites-auth-gate-description">Log in to save your favorite restaurants and dishes and access them anytime.</p>
-          <a class="primary-action favorites-auth-gate-action" id="favorites-auth-gate-action" href="#login">Go to Login</a>
-        </section>
-
-        <section class="favorites-empty-state" id="favorites-empty-state" aria-labelledby="favorites-empty-title" hidden>
-          <div class="favorites-empty-icon" aria-hidden="true">
-            <svg class="heart-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M12 20.65l-1.35-1.23C5.4 14.66 2 11.57 2 7.8 2 4.72 4.42 2.3 7.5 2.3c1.74 0 3.41.81 4.5 2.09 1.09-1.28 2.76-2.09 4.5-2.09 3.08 0 5.5 2.42 5.5 5.5 0 3.77-3.4 6.86-8.65 11.63L12 20.65z"></path>
-            </svg>
-          </div>
-          <h2 class="favorites-empty-title" id="favorites-empty-title">No favorite restaurants yet</h2>
-          <p class="favorites-empty-description" id="favorites-empty-description">Tap the heart icon on any restaurant card to save it here for quick access.</p>
-          <a class="primary-action favorites-empty-action" id="favorites-empty-action" href="#restaurants">Browse Restaurants</a>
-        </section>
-      </div>
-    </main>
-
-    <!-- 14. Profile (Account Info) -->
-    <main class="profile-page" id="profile-page" hidden>
-      <div class="profile-main">
-        <header class="profile-header">
-          <h1 class="profile-title" id="profile-title" data-auth-i18n="profileTitle">Account Info</h1>
-          <p class="profile-subtitle" id="profile-subtitle" data-auth-i18n="profileSubtitle">View your account details, check your sign-in method, and update your username or phone number.</p>
-        </header>
-
-        <section class="profile-layout" id="profile-layout" aria-labelledby="profile-title">
-          <div class="profile-sidebar">
-            <article class="profile-card profile-identity-card">
-              <div class="profile-avatar" id="profile-avatar" aria-hidden="true">MR</div>
-              <div class="profile-identity-copy">
-                <h2 class="profile-identity-name" id="profile-display-name">User</h2>
-                <p class="profile-identity-email" id="profile-display-email" dir="auto"></p>
-              </div>
-            </article>
-
-            <article class="profile-card profile-signin-card" aria-labelledby="profile-signin-title">
-              <h2 class="profile-card-heading" id="profile-signin-title" data-auth-i18n="profileSignInMethodTitle">Login Method</h2>
-              <div class="profile-signin-box" id="profile-signin-box">
-                <div class="profile-signin-row">
-                  <div class="profile-signin-icon-wrap" id="profile-signin-icon-wrap" aria-hidden="true">
-                    <span class="material-symbols-outlined" id="profile-signin-icon-mail">mail</span>
-                    <img id="profile-signin-icon-google" src="assets/figma/icon-google.svg" width="18" height="18" alt="" hidden>
-                  </div>
-                  <div class="profile-signin-meta">
-                    <p class="profile-signin-provider" id="profile-signin-provider" data-auth-i18n="profileProviderEmail">Email &amp; Password</p>
-                    <p class="profile-signin-status" data-auth-i18n="profileCurrentlySignedIn">Currently logged in</p>
-                  </div>
-                </div>
-                <p class="profile-signin-desc" id="profile-signin-desc" data-auth-i18n="profileProviderEmailDesc">You logged in using your email address and password.</p>
-                <button class="profile-change-password-link" id="profile-change-password-link" type="button">
-                  <span class="material-symbols-outlined" aria-hidden="true">key</span>
-                  <span id="profile-change-password-label" data-auth-i18n="profileChangePasswordLink">Change password</span>
-                </button>
-              </div>
-            </article>
+        <form class="auth-form" id="auth-forgot-form" novalidate>
+          <div class="auth-field">
+            <label class="auth-label" for="auth-forgot-email" data-auth-i18n="emailLabel">Email address</label>
+            <input class="auth-input" id="auth-forgot-email" name="email" type="email" dir="auto" autocomplete="email"
+              placeholder="you@example.com" data-auth-placeholder="emailPlaceholder" required>
           </div>
 
-          <div class="profile-content-col">
-            <section class="profile-card profile-form-card" aria-labelledby="profile-personal-title">
-              <div class="profile-form-header">
-                <h2 class="profile-form-title" id="profile-personal-title" data-auth-i18n="profilePersonalTitle">Personal Information</h2>
-                <p class="profile-form-subtitle" data-auth-i18n="profilePersonalSubtitle">You can update your username and phone number below. Your email address is fixed for your account.</p>
-              </div>
+          <p class="auth-feedback" id="auth-forgot-feedback" role="status" aria-live="polite" hidden></p>
 
-              <form class="profile-form" id="profile-form" novalidate>
-                <div class="profile-field">
-                  <div class="profile-label-row">
-                    <label class="profile-label" for="profile-email-input" data-auth-i18n="emailLabel">Email Address</label>
-                    <span class="profile-locked-badge">
-                      <span class="material-symbols-outlined" aria-hidden="true">lock</span>
-                      <span data-auth-i18n="profileLockedBadge">Locked</span>
-                    </span>
-                  </div>
-                  <div class="profile-input-wrap is-locked">
-                    <span class="material-symbols-outlined profile-input-icon" aria-hidden="true">mail</span>
-                    <input class="profile-input profile-input-locked" id="profile-email-input" type="email" dir="auto" readonly disabled>
-                  </div>
-                  <p class="profile-field-hint" data-auth-i18n="profileEmailHint">Your email address is tied to your login and cannot be changed.</p>
-                </div>
-
-                <div class="profile-editable-grid">
-                  <div class="profile-field">
-                    <label class="profile-label" for="profile-username-input" data-auth-i18n="usernameLabel">Username</label>
-                    <div class="profile-input-wrap">
-                      <span class="material-symbols-outlined profile-input-icon is-brand" aria-hidden="true">person</span>
-                      <input class="profile-input" id="profile-username-input" name="username" type="text" dir="auto" autocomplete="name" data-auth-placeholder="usernamePlaceholder" placeholder="Your name" required>
-                    </div>
-                  </div>
-
-                  <div class="profile-field">
-                    <label class="profile-label" for="profile-phone-input" data-auth-i18n="phoneLabel">Phone Number</label>
-                    <div class="profile-input-wrap">
-                      <span class="material-symbols-outlined profile-input-icon is-brand" aria-hidden="true">call</span>
-                      <input class="profile-input profile-input-mono" id="profile-phone-input" name="phone" type="tel" dir="ltr" autocomplete="tel" data-auth-placeholder="phonePlaceholder" placeholder="+1 (555) 123-4567" required>
-                    </div>
-                  </div>
-                </div>
-
-                <p class="auth-feedback" id="profile-feedback" role="status" aria-live="polite" hidden></p>
-
-                <div class="profile-form-actions">
-                  <button class="profile-reset-btn" id="profile-reset-btn" type="button" data-auth-i18n="profileResetBtn" disabled>Reset</button>
-                  <button class="profile-save-btn" id="profile-save-btn" type="submit" disabled>
-                    <span class="auth-btn-spinner" aria-hidden="true" hidden></span>
-                    <span class="material-symbols-outlined profile-save-icon" aria-hidden="true">save</span>
-                    <span id="profile-save-label" data-auth-i18n="profileSaveBtn">Save Changes</span>
-                  </button>
-                </div>
-              </form>
-            </section>
-
-            <section class="profile-card profile-danger-card" aria-labelledby="profile-delete-title">
-              <div class="profile-danger-copy">
-                <h2 class="profile-danger-title" id="profile-delete-title" data-auth-i18n="profileDeleteTitle">Delete Account</h2>
-                <p class="profile-danger-desc" data-auth-i18n="profileDeleteDesc">Permanently delete your RestoQR account, saved favorites, and profile data. This action cannot be undone.</p>
-              </div>
-              <button class="profile-delete-btn" id="profile-delete-btn" type="button">
-                <span class="material-symbols-outlined" aria-hidden="true">delete_forever</span>
-                <span data-auth-i18n="profileDeleteBtn">Delete Account</span>
-              </button>
-            </section>
-          </div>
-        </section>
-      </div>
-    </main>
-
-    <!-- 7. Login -->
-    <main class="auth-page" id="login-page" hidden>
-      <div class="auth-stack">
-        <section class="auth-card" aria-labelledby="auth-login-title">
-          <header class="auth-header">
-            <h1 class="auth-title" id="auth-login-title" data-auth-i18n="loginTitle">Welcome back</h1>
-            <p class="auth-subtitle" id="auth-login-subtitle" data-auth-i18n="loginSubtitle">Log in to save your favorite local spots and access your order list.</p>
-          </header>
-
-          <button class="auth-secondary-btn" type="button" data-auth-google="login">
-            <img src="assets/figma/icon-google.svg" width="20" height="20" alt="">
-            <span data-auth-i18n="continueWithGoogle">Continue with Google</span>
+          <button class="auth-primary-btn" id="auth-forgot-submit" type="submit">
+            <span class="auth-btn-spinner" aria-hidden="true" hidden></span>
+            <span class="material-symbols-outlined auth-btn-icon" aria-hidden="true">mail</span>
+            <span id="auth-forgot-submit-label" data-auth-i18n="sendCodeBtn">Send Verification Code</span>
           </button>
+        </form>
+      </section>
+    </div>
+  </main>
 
-          <div class="auth-divider" role="separator">
-            <span data-auth-i18n="orSignInEmail">or log in with email</span>
-          </div>
-
-          <form class="auth-form" id="auth-login-form" novalidate>
-            <div class="auth-field">
-              <label class="auth-label" for="auth-login-email" data-auth-i18n="emailLabel">Email address</label>
-              <input class="auth-input" id="auth-login-email" name="email" type="email" dir="auto" autocomplete="email" placeholder="you@example.com" data-auth-placeholder="emailPlaceholder" required>
-            </div>
-
-            <div class="auth-field">
-              <div class="auth-label-row">
-                <label class="auth-label" for="auth-login-password" data-auth-i18n="passwordLabel">Password</label>
-                <a class="auth-forgot-link" href="#forgot-password" data-auth-i18n="forgotPasswordLink">Forgot password?</a>
-              </div>
-              <div class="auth-input-wrap">
-                <input class="auth-input auth-input-password" id="auth-login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" data-auth-placeholder="passwordPlaceholder" required>
-                <button class="auth-password-toggle" type="button" data-password-toggle="auth-login-password" aria-label="Show password" aria-pressed="false">
-                  <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
-                </button>
-              </div>
-            </div>
-
-            <p class="auth-feedback" id="auth-login-feedback" role="status" aria-live="polite" hidden></p>
-
-            <button class="auth-primary-btn" id="auth-login-submit" type="submit">
-              <span class="auth-btn-spinner" aria-hidden="true" hidden></span>
-              <span class="material-symbols-outlined auth-btn-icon auth-login-btn-icon" aria-hidden="true">login</span>
-              <span id="auth-login-submit-label" data-auth-i18n="signInBtn">Login</span>
-            </button>
-          </form>
-
-          <button class="auth-secondary-btn" id="auth-guest-btn" type="button">
-            <span class="material-symbols-outlined auth-btn-icon" aria-hidden="true">person</span>
-            <span data-auth-i18n="loginAsGuest">Login as Guest</span>
-          </button>
-
-          <p class="auth-footer-text">
-            <span data-auth-i18n="noAccountPrompt">Don't have an account?</span> <a class="auth-link" href="#signup" data-auth-i18n="signUpLink">Sign up</a>
-          </p>
-        </section>
-      </div>
-    </main>
-
-    <!-- 8. Sign Up -->
-    <main class="auth-page" id="signup-page" hidden>
-      <div class="auth-stack">
-        <section class="auth-card" aria-labelledby="auth-signup-title">
-          <header class="auth-header">
-            <h1 class="auth-title" id="auth-signup-title" data-auth-i18n="signupTitle">Create your account</h1>
-            <p class="auth-subtitle" id="auth-signup-subtitle" data-auth-i18n="signupSubtitle">Join RestoQR to save favorite restaurants and keep your order list handy.</p>
-          </header>
-
-          <button class="auth-secondary-btn" type="button" data-auth-google="signup">
-            <img src="assets/figma/icon-google.svg" width="20" height="20" alt="">
-            <span data-auth-i18n="signUpWithGoogle">Sign up with Google</span>
-          </button>
-
-          <div class="auth-divider" role="separator">
-            <span data-auth-i18n="orSignUpEmail">or sign up with email</span>
-          </div>
-
-          <form class="auth-form" id="auth-signup-form" novalidate>
-            <div class="auth-field">
-              <label class="auth-label" for="auth-signup-username" data-auth-i18n="usernameLabel">Username</label>
-              <input class="auth-input" id="auth-signup-username" name="username" type="text" dir="auto" autocomplete="username" placeholder="nadia_k" data-auth-placeholder="usernamePlaceholder" required>
-            </div>
-
-            <div class="auth-field">
-              <label class="auth-label" for="auth-signup-phone" data-auth-i18n="phoneLabel">Phone number</label>
-              <input class="auth-input" id="auth-signup-phone" name="phone" type="tel" dir="auto" autocomplete="tel" placeholder="+1 (555) 234-5678" data-auth-placeholder="phonePlaceholder" required>
-            </div>
-
-            <div class="auth-field">
-              <label class="auth-label" for="auth-signup-email" data-auth-i18n="emailLabel">Email address</label>
-              <input class="auth-input" id="auth-signup-email" name="email" type="email" dir="auto" autocomplete="email" placeholder="you@example.com" data-auth-placeholder="emailPlaceholder" required>
-            </div>
-
-            <div class="auth-field">
-              <label class="auth-label" for="auth-signup-password" data-auth-i18n="passwordLabel">Password</label>
-              <div class="auth-input-wrap">
-                <input class="auth-input auth-input-password" id="auth-signup-password" name="password" type="password" autocomplete="new-password" placeholder="Create a password" data-auth-placeholder="createPasswordPlaceholder" required>
-                <button class="auth-password-toggle" type="button" data-password-toggle="auth-signup-password" aria-label="Show password" aria-pressed="false">
-                  <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="auth-field">
-              <label class="auth-label" for="auth-signup-confirm" data-auth-i18n="confirmPasswordLabel">Confirm password</label>
-              <div class="auth-input-wrap">
-                <input class="auth-input auth-input-password" id="auth-signup-confirm" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter your password" data-auth-placeholder="confirmPasswordPlaceholder" required>
-                <button class="auth-password-toggle" type="button" data-password-toggle="auth-signup-confirm" aria-label="Show confirm password" aria-pressed="false">
-                  <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
-                </button>
-              </div>
-            </div>
-
-            <p class="auth-feedback" id="auth-signup-feedback" role="status" aria-live="polite" hidden></p>
-
-            <button class="auth-primary-btn" id="auth-signup-submit" type="submit">
-              <span class="auth-btn-spinner" aria-hidden="true" hidden></span>
-              <span id="auth-signup-submit-label" data-auth-i18n="createAccountBtn">Create Account</span>
-            </button>
-          </form>
-
-          <p class="auth-footer-text">
-            <span data-auth-i18n="hasAccountPrompt">Already have an account?</span> <a class="auth-link" href="#login" data-auth-i18n="signInLink">Login</a>
-          </p>
-        </section>
-
-        <aside class="auth-owner-callout" aria-labelledby="auth-owner-title">
-          <div class="auth-owner-header">
-            <div class="auth-owner-icon" aria-hidden="true">
-              <span class="material-symbols-outlined">storefront</span>
-            </div>
-            <div class="auth-owner-copy">
-              <h2 class="auth-owner-title" id="auth-owner-title" data-auth-i18n="ownerTitle">Are you a restaurant owner?</h2>
-              <p class="auth-owner-description" data-auth-i18n="ownerDescription">Manage your menu, dishes, and opening hours directly from the RestoQR Partner app on Android.</p>
-            </div>
-          </div>
-          <a class="auth-play-btn" href="https://play.google.com/store" target="_blank" rel="noopener noreferrer">
-            <img class="auth-play-icon" src="assets/figma/icon-google-play.svg" width="16" height="16" alt="">
-            <span data-auth-i18n="googlePlayBtn">Get it on Google Play</span>
-            <span class="material-symbols-outlined auth-play-external" aria-hidden="true">open_in_new</span>
-          </a>
-        </aside>
-      </div>
-    </main>
-
-    <!-- 9. Forgot Password -->
-    <main class="auth-page" id="forgot-password-page" hidden>
-      <div class="auth-stack">
-        <section class="auth-card auth-card-centered" aria-labelledby="auth-forgot-title">
-          <a class="auth-back-link" id="auth-reset-back-link" href="#login">
-            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-            <span id="auth-reset-back-label" data-auth-i18n="backToSignIn">Back to Login</span>
-          </a>
-
-          <header class="auth-header auth-header-with-icon">
-            <div class="auth-icon-badge" aria-hidden="true">
-              <span class="material-symbols-outlined">lock_reset</span>
-            </div>
-            <div class="auth-header-copy">
-              <h1 class="auth-title" id="auth-forgot-title" data-auth-i18n="forgotTitle">Forgot your password?</h1>
-              <p class="auth-subtitle" data-auth-i18n="forgotSubtitle">Enter the email address linked to your account and we'll send you a verification code.</p>
-            </div>
-          </header>
-
-          <form class="auth-form" id="auth-forgot-form" novalidate>
-            <div class="auth-field">
-              <label class="auth-label" for="auth-forgot-email" data-auth-i18n="emailLabel">Email address</label>
-              <input class="auth-input" id="auth-forgot-email" name="email" type="email" dir="auto" autocomplete="email" placeholder="you@example.com" data-auth-placeholder="emailPlaceholder" required>
-            </div>
-
-            <p class="auth-feedback" id="auth-forgot-feedback" role="status" aria-live="polite" hidden></p>
-
-            <button class="auth-primary-btn" id="auth-forgot-submit" type="submit">
-              <span class="auth-btn-spinner" aria-hidden="true" hidden></span>
-              <span class="material-symbols-outlined auth-btn-icon" aria-hidden="true">mail</span>
-              <span id="auth-forgot-submit-label" data-auth-i18n="sendCodeBtn">Send Verification Code</span>
-            </button>
-          </form>
-        </section>
-      </div>
-    </main>
-
-    <!-- 10. Verify Code -->
-    <main class="auth-page" id="verify-code-page" hidden>
-      <div class="auth-stack">
-        <section class="auth-card auth-card-centered" aria-labelledby="auth-verify-title">
-          <a class="auth-back-link" id="auth-verify-back" href="#forgot-password">
-            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-            <span id="auth-verify-back-label" data-auth-i18n="changeEmail">Change email</span>
-          </a>
-
-          <header class="auth-header auth-header-with-icon">
-            <div class="auth-icon-badge" aria-hidden="true">
-              <span class="material-symbols-outlined">mark_email_read</span>
-            </div>
-            <div class="auth-header-copy">
-              <h1 class="auth-title" id="auth-verify-title" data-auth-i18n="verifyTitle">Check your email</h1>
-              <p class="auth-subtitle" id="auth-verify-subtitle" data-auth-i18n="verifySubtitle">Enter the 4-digit verification code we sent to your inbox.</p>
-            </div>
-          </header>
-
-          <form class="auth-form auth-form-otp" id="auth-verify-form" novalidate>
-            <div class="auth-field auth-field-centered">
-              <label class="auth-label auth-label-centered" for="auth-otp-1" data-auth-i18n="verificationCodeLabel">Verification code</label>
-              <div class="auth-otp-group" id="auth-otp-group" dir="ltr" role="group" aria-label="4-digit verification code">
-                <input class="auth-otp-input" id="auth-otp-1" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" placeholder="•" aria-label="Digit 1">
-                <input class="auth-otp-input" id="auth-otp-2" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" placeholder="•" aria-label="Digit 2">
-                <input class="auth-otp-input" id="auth-otp-3" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" placeholder="•" aria-label="Digit 3">
-                <input class="auth-otp-input" id="auth-otp-4" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" placeholder="•" aria-label="Digit 4">
-              </div>
-            </div>
-
-            <p class="auth-feedback" id="auth-verify-feedback" role="status" aria-live="polite" hidden></p>
-
-            <p class="auth-verify-status" id="auth-verify-status" role="status" aria-live="polite" hidden>
-              <span class="auth-btn-spinner auth-verify-spinner" aria-hidden="true"></span>
-              <span id="auth-verify-status-label">Verifying…</span>
-            </p>
-          </form>
-
-          <p class="auth-footer-text">
-            <span data-auth-i18n="didntReceiveCode">Didn't receive the code?</span> <button class="auth-inline-link" id="auth-resend-code" type="button" data-auth-i18n="resendCodeBtn">Resend code</button>
-          </p>
-        </section>
-      </div>
-    </main>
-
-    <!-- 11. Reset Password (Change Password) -->
-    <main class="auth-page" id="reset-password-page" hidden>
-      <div class="auth-stack">
-        <section class="auth-card auth-card-centered" aria-labelledby="auth-reset-title">
-          <a class="auth-back-link" id="auth-reset-back-link" href="#login">
-            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-            <span id="auth-reset-back-label" data-auth-i18n="backToSignIn">Back to Login</span>
-          </a>
-
-          <header class="auth-header auth-header-with-icon">
-            <div class="auth-icon-badge" aria-hidden="true">
-              <span class="material-symbols-outlined">password</span>
-            </div>
-            <div class="auth-header-copy">
-              <h1 class="auth-title" id="auth-reset-title" data-auth-i18n="resetTitle">Set a new password</h1>
-              <p class="auth-subtitle" data-auth-i18n="resetSubtitle">Choose a new password and confirm it below to update your account.</p>
-            </div>
-          </header>
-
-          <form class="auth-form" id="auth-reset-form" novalidate>
-            <div class="auth-field">
-              <label class="auth-label" for="auth-reset-password" data-auth-i18n="newPasswordLabel">New password</label>
-              <div class="auth-input-wrap">
-                <input class="auth-input auth-input-password" id="auth-reset-password" name="newPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Enter new password" data-auth-placeholder="newPasswordPlaceholder" required>
-                <button class="auth-password-toggle" type="button" data-password-toggle="auth-reset-password" aria-label="Show new password" aria-pressed="false">
-                  <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="auth-field">
-              <label class="auth-label" for="auth-reset-confirm" data-auth-i18n="confirmNewPasswordLabel">Confirm new password</label>
-              <div class="auth-input-wrap">
-                <input class="auth-input auth-input-password" id="auth-reset-confirm" name="confirmNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Re-enter new password" data-auth-placeholder="confirmNewPasswordPlaceholder" required>
-                <button class="auth-password-toggle" type="button" data-password-toggle="auth-reset-confirm" aria-label="Show confirm new password" aria-pressed="false">
-                  <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
-                </button>
-              </div>
-            </div>
-
-            <p class="auth-feedback" id="auth-reset-feedback" role="status" aria-live="polite" hidden></p>
-
-            <button class="auth-primary-btn" id="auth-reset-submit" type="submit">
-              <span class="auth-btn-spinner" aria-hidden="true" hidden></span>
-              <span id="auth-reset-submit-label" data-auth-i18n="changePasswordBtn">Change Password</span>
-            </button>
-          </form>
-        </section>
-      </div>
-    </main>
-
-    <!-- 12. Password Changed -->
-    <main class="auth-page" id="password-changed-page" hidden>
-      <div class="auth-stack">
-        <section class="auth-card auth-card-centered" aria-labelledby="auth-changed-title">
-          <header class="auth-header auth-header-with-icon">
-            <div class="auth-icon-badge auth-icon-badge-success" aria-hidden="true">
-              <span class="material-symbols-outlined">check_circle</span>
-            </div>
-            <div class="auth-header-copy">
-              <h1 class="auth-title" id="auth-changed-title" data-auth-i18n="changedTitle">Password changed</h1>
-              <p class="auth-subtitle" data-auth-i18n="changedSubtitle">Your password has been updated. You can now sign in with your new password or head back to browse menus.</p>
-            </div>
-          </header>
-
-          <div class="auth-actions-stack">
-            <a class="auth-primary-btn" id="auth-changed-login-btn" href="#login" data-auth-i18n="backToLoginBtn">Back to Login</a>
-            <a class="auth-secondary-btn" id="auth-changed-home-btn" href="#top" data-auth-i18n="backToHomeBtn">Back to Home</a>
-          </div>
-        </section>
-      </div>
-    </main>
-
-    <!-- 13. Account Created -->
-    <main class="auth-page" id="account-created-page" hidden>
-      <div class="auth-stack">
-        <section class="auth-card auth-card-centered" aria-labelledby="auth-account-created-title">
-          <header class="auth-header auth-header-with-icon">
-            <div class="auth-icon-badge auth-icon-badge-success" aria-hidden="true">
-              <span class="material-symbols-outlined">check_circle</span>
-            </div>
-            <div class="auth-header-copy">
-              <h1 class="auth-title" id="auth-account-created-title" data-auth-i18n="accountCreatedTitle">Account created</h1>
-              <p class="auth-subtitle" data-auth-i18n="accountCreatedSubtitle">Your account has been created successfully and you're now signed in. Head back home to explore local menus.</p>
-            </div>
-          </header>
-
-          <div class="auth-actions-stack">
-            <a class="auth-primary-btn" href="#top" data-auth-i18n="backToHomeBtn">Back to Home</a>
-          </div>
-        </section>
-      </div>
-    </main>
-
-    <!-- 13. Complete Profile (Two-Step Google OAuth) -->
-    <main class="auth-page" id="complete-profile-page" hidden>
-      <div class="auth-stack">
-        <section class="auth-card auth-card-centered" aria-labelledby="auth-complete-title">
-          <button class="auth-back-link auth-back-btn" id="auth-complete-cancel" type="button">
-            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-            <span data-auth-i18n="completeProfileCancel">Cancel &amp; Sign Out</span>
-          </button>
-
-          <header class="auth-header auth-header-with-icon">
-            <div class="auth-icon-badge" aria-hidden="true">
-              <span class="material-symbols-outlined">person_add</span>
-            </div>
-            <div class="auth-header-copy">
-              <h1 class="auth-title" id="auth-complete-title" data-auth-i18n="completeProfileTitle">Complete your profile</h1>
-              <p class="auth-subtitle" id="auth-complete-subtitle" data-auth-i18n="completeProfileSubtitle">Add your phone number to finish setting up your RestoQR account.</p>
-            </div>
-          </header>
-
-          <form class="auth-form" id="auth-complete-profile-form" novalidate>
-            <div class="auth-field">
-              <label class="auth-label" for="auth-complete-email" data-auth-i18n="emailLabel">Email address</label>
-              <input class="auth-input" id="auth-complete-email" name="email" type="email" dir="auto" readonly aria-readonly="true">
-            </div>
-
-            <div class="auth-field">
-              <label class="auth-label" for="auth-complete-name" data-auth-i18n="fullNameLabel">Full name</label>
-              <input class="auth-input" id="auth-complete-name" name="fullName" type="text" dir="auto" autocomplete="name" placeholder="Your name" data-auth-placeholder="fullNamePlaceholder" required>
-            </div>
-
-            <div class="auth-field">
-              <label class="auth-label" for="auth-complete-phone" data-auth-i18n="phoneLabel">Phone number</label>
-              <input class="auth-input" id="auth-complete-phone" name="phone" type="tel" dir="auto" autocomplete="tel" placeholder="+1 (555) 234-5678" data-auth-placeholder="phonePlaceholder" required>
-            </div>
-
-            <p class="auth-feedback" id="auth-complete-feedback" role="status" aria-live="polite" hidden></p>
-
-            <button class="auth-primary-btn" id="auth-complete-submit" type="submit">
-              <span class="auth-btn-spinner" aria-hidden="true" hidden></span>
-              <span id="auth-complete-submit-label" data-auth-i18n="completeProfileBtn">Complete Setup</span>
-            </button>
-          </form>
-        </section>
-      </div>
-    </main>
-
-    <dialog
-      class="cart-confirmation-dialog"
-      id="clear-cart-dialog"
-      aria-labelledby="clear-dialog-title"
-      aria-describedby="clear-dialog-message"
-    >
-      <div class="cart-confirmation-content">
-        <div class="cart-confirmation-icon" aria-hidden="true">
-          <span class="material-symbols-outlined">delete_sweep</span>
-        </div>
-        <div>
-          <h2 class="cart-confirmation-title" id="clear-dialog-title">Clear your cart?</h2>
-          <p class="cart-confirmation-message" id="clear-dialog-message">
-            <span id="clear-dialog-before">Are you sure you want to remove all</span>
-            <span class="cart-confirmation-emphasis" id="clear-item-count">0</span>
-            <span id="clear-item-label">items</span>
-            <span id="clear-dialog-after">from your order cart? This action cannot be undone.</span>
-          </p>
-        </div>
-        <div class="cart-confirmation-actions">
-          <button class="cart-confirmation-cancel" id="clear-cart-cancel" type="button" data-dialog-cancel>Cancel</button>
-          <button class="cart-confirmation-confirm" id="clear-cart-confirm" type="button">Clear Cart</button>
-        </div>
-      </div>
-    </dialog>
-
-    <dialog
-      class="cart-confirmation-dialog"
-      id="remove-item-dialog"
-      aria-labelledby="remove-dialog-title"
-      aria-describedby="remove-dialog-message"
-    >
-      <div class="cart-confirmation-content">
-        <div class="cart-confirmation-icon" aria-hidden="true">
-          <span class="material-symbols-outlined">delete</span>
-        </div>
-        <div>
-          <h2 class="cart-confirmation-title" id="remove-dialog-title">Remove this item?</h2>
-          <p class="cart-confirmation-message" id="remove-dialog-message">
-            <span id="remove-dialog-before">Are you sure you want to remove</span>
-            <span class="cart-confirmation-emphasis" id="remove-item-name"></span>
-            <span id="remove-dialog-after">from your cart?</span>
-          </p>
-        </div>
-        <div class="cart-confirmation-actions">
-          <button class="cart-confirmation-cancel" id="remove-item-cancel" type="button" data-dialog-cancel>Cancel</button>
-          <button class="cart-confirmation-confirm" id="remove-item-confirm" type="button">Remove Item</button>
-        </div>
-      </div>
-    </dialog>
-
-    <dialog
-      class="cart-confirmation-dialog"
-      id="delete-comment-dialog"
-      aria-labelledby="delete-comment-dialog-title"
-      aria-describedby="delete-comment-dialog-message"
-    >
-      <div class="cart-confirmation-content">
-        <div class="cart-confirmation-icon" aria-hidden="true">
-          <span class="material-symbols-outlined">delete</span>
-        </div>
-        <div>
-          <h2 class="cart-confirmation-title" id="delete-comment-dialog-title">Delete this review?</h2>
-          <p class="cart-confirmation-message" id="delete-comment-dialog-message">
-            Are you sure you want to delete your review? This action cannot be undone.
-          </p>
-        </div>
-        <div class="cart-confirmation-actions">
-          <button class="cart-confirmation-cancel" id="delete-comment-cancel" type="button" data-dialog-cancel>Cancel</button>
-          <button class="cart-confirmation-confirm" id="delete-comment-confirm" type="button">Delete Review</button>
-        </div>
-      </div>
-    </dialog>
-
-    <dialog
-      class="cart-confirmation-dialog"
-      id="logout-confirm-dialog"
-      aria-labelledby="logout-dialog-title"
-      aria-describedby="logout-dialog-message"
-    >
-      <div class="cart-confirmation-content">
-        <div class="cart-confirmation-icon" aria-hidden="true">
-          <span class="material-symbols-outlined">logout</span>
-        </div>
-        <div>
-          <h2 class="cart-confirmation-title" id="logout-dialog-title">Log out of your account?</h2>
-          <p class="cart-confirmation-message" id="logout-dialog-message">
-            Are you sure you want to log out? You won't be able to access your favorites unless you log back in.
-          </p>
-        </div>
-        <div class="cart-confirmation-actions">
-          <button class="cart-confirmation-cancel" id="logout-dialog-cancel" type="button" data-dialog-cancel>Cancel</button>
-          <button class="cart-confirmation-confirm" id="logout-dialog-confirm" type="button">Log Out</button>
-        </div>
-      </div>
-    </dialog>
-
-    <dialog
-      class="cart-confirmation-dialog"
-      id="delete-account-dialog"
-      aria-labelledby="delete-account-dialog-title"
-      aria-describedby="delete-account-dialog-message"
-    >
-      <div class="cart-confirmation-content">
-        <div class="cart-confirmation-icon" aria-hidden="true">
-          <span class="material-symbols-outlined">delete_forever</span>
-        </div>
-        <div>
-          <h2 class="cart-confirmation-title" id="delete-account-dialog-title" data-auth-i18n="profileDeleteDialogTitle">Delete your account?</h2>
-          <p class="cart-confirmation-message" id="delete-account-dialog-message" data-auth-i18n="profileDeleteDialogMsg">
-            This will permanently delete your RestoQR account, saved favorites, and profile data. This action cannot be undone.
-          </p>
-          <p class="auth-feedback" id="delete-account-feedback" role="status" aria-live="polite" hidden></p>
-        </div>
-        <div class="cart-confirmation-actions">
-          <button class="cart-confirmation-cancel" id="delete-account-cancel" type="button" data-dialog-cancel data-auth-i18n="profileDeleteCancelBtn">Cancel</button>
-          <button class="cart-confirmation-confirm" id="delete-account-confirm" type="button" data-auth-i18n="profileDeleteBtn">Delete Account</button>
-        </div>
-      </div>
-    </dialog>
-
-    <dialog
-      class="cart-confirmation-dialog review-login-dialog"
-      id="review-login-dialog"
-      aria-labelledby="review-login-dialog-title"
-      aria-describedby="review-login-dialog-message"
-    >
-      <div class="cart-confirmation-content review-login-content">
-        <div class="cart-confirmation-icon review-login-icon" aria-hidden="true">
-          <span class="material-symbols-outlined">rate_review</span>
-        </div>
-        <div class="review-login-copy">
-          <h2 class="cart-confirmation-title" id="review-login-dialog-title" data-auth-i18n="reviewLoginTitle">Login to publish your review</h2>
-          <p class="cart-confirmation-message" id="review-login-dialog-message" data-auth-i18n="reviewLoginSubtitle">
-            Log in to publish your rating and enjoy your RestoQR account benefits:
-          </p>
-          <ul class="review-login-benefits">
-            <li class="review-login-benefit">
-              <span class="material-symbols-outlined" aria-hidden="true">favorite</span>
-              <span data-auth-i18n="reviewLoginBenefitFavorites">Save your favorite restaurants and dishes</span>
-            </li>
-            <li class="review-login-benefit">
-              <span class="material-symbols-outlined" aria-hidden="true">star</span>
-              <span data-auth-i18n="reviewLoginBenefitReviews">Publish, edit, and manage your ratings &amp; reviews</span>
-            </li>
-            <li class="review-login-benefit">
-              <span class="material-symbols-outlined" aria-hidden="true">sync</span>
-              <span data-auth-i18n="reviewLoginBenefitSync">Keep your saved items synced across devices</span>
-            </li>
-          </ul>
-        </div>
-        <div class="review-login-actions">
-          <button class="review-login-primary-btn" id="review-login-confirm" type="button">
-            <span class="material-symbols-outlined review-login-btn-icon" aria-hidden="true">login</span>
-            <span data-auth-i18n="reviewLoginBtn">Login</span>
-          </button>
-          <button class="review-login-later-btn" id="review-login-later" type="button" data-dialog-cancel>
-            <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
-            <span data-auth-i18n="reviewLoginLaterBtn">Later</span>
-          </button>
-        </div>
-      </div>
-    </dialog>
-
-    <footer class="site-footer" id="site-footer">
-      <div class="footer-inner">
-        <a class="footer-brand" href="#top" aria-label="RestoQR home">
-          <span class="brand-mark" aria-hidden="true">
-            <img class="qr-desktop qr-light" src="assets/figma/icon-3.svg" width="20" height="20" alt="">
-            <img class="qr-desktop qr-dark" src="assets/figma/icon-qr-dark.svg" width="20" height="20" alt="">
-            <img class="qr-mobile qr-light" src="assets/figma/icon-6.svg" width="16" height="16" alt="">
-            <img class="qr-mobile qr-dark" src="assets/figma/icon-qr-mobile-dark.svg" width="16" height="16" alt="">
-          </span>
-          <span class="brand-copy">
-            <span class="brand-name" data-brand-name>RestoQR</span>
-            <span class="brand-tagline" data-footer-tagline>Fast, single hub for all restaurant menus.</span>
-          </span>
+  <!-- 10. Verify Code -->
+  <main class="auth-page" id="verify-code-page" hidden>
+    <div class="auth-stack">
+      <section class="auth-card auth-card-centered" aria-labelledby="auth-verify-title">
+        <a class="auth-back-link" id="auth-verify-back" href="#forgot-password">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+          <span id="auth-verify-back-label" data-auth-i18n="changeEmail">Change email</span>
         </a>
-        <nav class="footer-nav" id="footer-navigation" aria-label="Footer navigation"></nav>
-        <span class="copyright" id="copyright">© 2026 RestoQR</span>
-      </div>
-    </footer>
 
-    <script defer src="js/landing-page.js?v=6"></script>
-    <script defer src="js/i18n.js?v=18"></script>
-    <script defer src="js/state.js?v=2"></script>
-    <script defer src="js/cache.js?v=2"></script>
-    <script defer src="js/error-reporter.js?v=2"></script>
-    <script defer src="js/enums.js?v=3"></script>
-    <script defer src="js/analytics.js?v=3"></script>
-    <script defer src="js/supabase-client.js?v=25"></script>
-    <script defer src="js/animations.js?v=9"></script>
-    <script defer src="js/loading-animation-data.js"></script>
-    <script defer src="js/app-state.js?v=4"></script>
-    <script defer src="js/theme.js?v=4"></script>
-    <script defer src="js/favorites.js?v=12"></script>
-    <script defer src="js/cart.js?v=4"></script>
-    <script defer src="js/home-about.js?v=9"></script>
-    <script defer src="js/directory.js?v=8"></script>
-    <script defer src="js/menu.js?v=27"></script>
-    <script defer src="js/auth.js?v=28"></script>
-    <script defer src="js/app.js?v=18"></script>
-  </body>
+        <header class="auth-header auth-header-with-icon">
+          <div class="auth-icon-badge" aria-hidden="true">
+            <span class="material-symbols-outlined">mark_email_read</span>
+          </div>
+          <div class="auth-header-copy">
+            <h1 class="auth-title" id="auth-verify-title" data-auth-i18n="verifyTitle">Check your email</h1>
+            <p class="auth-subtitle" id="auth-verify-subtitle" data-auth-i18n="verifySubtitle">Enter the 4-digit
+              verification code we sent to your inbox.</p>
+          </div>
+        </header>
+
+        <form class="auth-form auth-form-otp" id="auth-verify-form" novalidate>
+          <div class="auth-field auth-field-centered">
+            <label class="auth-label auth-label-centered" for="auth-otp-1"
+              data-auth-i18n="verificationCodeLabel">Verification code</label>
+            <div class="auth-otp-group" id="auth-otp-group" dir="ltr" role="group"
+              aria-label="4-digit verification code">
+              <input class="auth-otp-input" id="auth-otp-1" type="text" inputmode="numeric" pattern="[0-9]*"
+                maxlength="1" autocomplete="one-time-code" placeholder="•" aria-label="Digit 1">
+              <input class="auth-otp-input" id="auth-otp-2" type="text" inputmode="numeric" pattern="[0-9]*"
+                maxlength="1" placeholder="•" aria-label="Digit 2">
+              <input class="auth-otp-input" id="auth-otp-3" type="text" inputmode="numeric" pattern="[0-9]*"
+                maxlength="1" placeholder="•" aria-label="Digit 3">
+              <input class="auth-otp-input" id="auth-otp-4" type="text" inputmode="numeric" pattern="[0-9]*"
+                maxlength="1" placeholder="•" aria-label="Digit 4">
+            </div>
+          </div>
+
+          <p class="auth-feedback" id="auth-verify-feedback" role="status" aria-live="polite" hidden></p>
+
+          <p class="auth-verify-status" id="auth-verify-status" role="status" aria-live="polite" hidden>
+            <span class="auth-btn-spinner auth-verify-spinner" aria-hidden="true"></span>
+            <span id="auth-verify-status-label">Verifying…</span>
+          </p>
+        </form>
+
+        <p class="auth-footer-text">
+          <span data-auth-i18n="didntReceiveCode">Didn't receive the code?</span> <button class="auth-inline-link"
+            id="auth-resend-code" type="button" data-auth-i18n="resendCodeBtn">Resend code</button>
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <!-- 11. Reset Password (Change Password) -->
+  <main class="auth-page" id="reset-password-page" hidden>
+    <div class="auth-stack">
+      <section class="auth-card auth-card-centered" aria-labelledby="auth-reset-title">
+        <a class="auth-back-link" id="auth-reset-back-link" href="#login">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+          <span id="auth-reset-back-label" data-auth-i18n="backToSignIn">Back to Login</span>
+        </a>
+
+        <header class="auth-header auth-header-with-icon">
+          <div class="auth-icon-badge" aria-hidden="true">
+            <span class="material-symbols-outlined">password</span>
+          </div>
+          <div class="auth-header-copy">
+            <h1 class="auth-title" id="auth-reset-title" data-auth-i18n="resetTitle">Set a new password</h1>
+            <p class="auth-subtitle" data-auth-i18n="resetSubtitle">Choose a new password and confirm it below to update
+              your account.</p>
+          </div>
+        </header>
+
+        <form class="auth-form" id="auth-reset-form" novalidate>
+          <div class="auth-field">
+            <label class="auth-label" for="auth-reset-password" data-auth-i18n="newPasswordLabel">New password</label>
+            <div class="auth-input-wrap">
+              <input class="auth-input auth-input-password" id="auth-reset-password" name="newPassword" type="password"
+                minlength="8" autocomplete="new-password" placeholder="Enter new password"
+                data-auth-placeholder="newPasswordPlaceholder" required>
+              <button class="auth-password-toggle" type="button" data-password-toggle="auth-reset-password"
+                aria-label="Show new password" aria-pressed="false">
+                <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <label class="auth-label" for="auth-reset-confirm" data-auth-i18n="confirmNewPasswordLabel">Confirm new
+              password</label>
+            <div class="auth-input-wrap">
+              <input class="auth-input auth-input-password" id="auth-reset-confirm" name="confirmNewPassword"
+                type="password" minlength="8" autocomplete="new-password" placeholder="Re-enter new password"
+                data-auth-placeholder="confirmNewPasswordPlaceholder" required>
+              <button class="auth-password-toggle" type="button" data-password-toggle="auth-reset-confirm"
+                aria-label="Show confirm new password" aria-pressed="false">
+                <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <p class="auth-feedback" id="auth-reset-feedback" role="status" aria-live="polite" hidden></p>
+
+          <button class="auth-primary-btn" id="auth-reset-submit" type="submit">
+            <span class="auth-btn-spinner" aria-hidden="true" hidden></span>
+            <span id="auth-reset-submit-label" data-auth-i18n="changePasswordBtn">Change Password</span>
+          </button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- 12. Password Changed -->
+  <main class="auth-page" id="password-changed-page" hidden>
+    <div class="auth-stack">
+      <section class="auth-card auth-card-centered" aria-labelledby="auth-changed-title">
+        <header class="auth-header auth-header-with-icon">
+          <div class="auth-icon-badge auth-icon-badge-success" aria-hidden="true">
+            <span class="material-symbols-outlined">check_circle</span>
+          </div>
+          <div class="auth-header-copy">
+            <h1 class="auth-title" id="auth-changed-title" data-auth-i18n="changedTitle">Password changed</h1>
+            <p class="auth-subtitle" data-auth-i18n="changedSubtitle">Your password has been updated. You can now sign
+              in with your new password or head back to browse menus.</p>
+          </div>
+        </header>
+
+        <div class="auth-actions-stack">
+          <a class="auth-primary-btn" id="auth-changed-login-btn" href="#login" data-auth-i18n="backToLoginBtn">Back to
+            Login</a>
+          <a class="auth-secondary-btn" id="auth-changed-home-btn" href="#top" data-auth-i18n="backToHomeBtn">Back to
+            Home</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 13. Account Created -->
+  <main class="auth-page" id="account-created-page" hidden>
+    <div class="auth-stack">
+      <section class="auth-card auth-card-centered" aria-labelledby="auth-account-created-title">
+        <header class="auth-header auth-header-with-icon">
+          <div class="auth-icon-badge auth-icon-badge-success" aria-hidden="true">
+            <span class="material-symbols-outlined">check_circle</span>
+          </div>
+          <div class="auth-header-copy">
+            <h1 class="auth-title" id="auth-account-created-title" data-auth-i18n="accountCreatedTitle">Account created
+            </h1>
+            <p class="auth-subtitle" data-auth-i18n="accountCreatedSubtitle">Your account has been created successfully
+              and you're now signed in. Head back home to explore local menus.</p>
+          </div>
+        </header>
+
+        <div class="auth-actions-stack">
+          <a class="auth-primary-btn" href="#top" data-auth-i18n="backToHomeBtn">Back to Home</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 13. Complete Profile (Two-Step Google OAuth) -->
+  <main class="auth-page" id="complete-profile-page" hidden>
+    <div class="auth-stack">
+      <section class="auth-card auth-card-centered" aria-labelledby="auth-complete-title">
+        <button class="auth-back-link auth-back-btn" id="auth-complete-cancel" type="button">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+          <span data-auth-i18n="completeProfileCancel">Cancel &amp; Sign Out</span>
+        </button>
+
+        <header class="auth-header auth-header-with-icon">
+          <div class="auth-icon-badge" aria-hidden="true">
+            <span class="material-symbols-outlined">person_add</span>
+          </div>
+          <div class="auth-header-copy">
+            <h1 class="auth-title" id="auth-complete-title" data-auth-i18n="completeProfileTitle">Complete your profile
+            </h1>
+            <p class="auth-subtitle" id="auth-complete-subtitle" data-auth-i18n="completeProfileSubtitle">Add your phone
+              number to finish setting up your RestoQR account.</p>
+          </div>
+        </header>
+
+        <form class="auth-form" id="auth-complete-profile-form" novalidate>
+          <div class="auth-field">
+            <label class="auth-label" for="auth-complete-email" data-auth-i18n="emailLabel">Email address</label>
+            <input class="auth-input" id="auth-complete-email" name="email" type="email" dir="auto" readonly
+              aria-readonly="true">
+          </div>
+
+          <div class="auth-field">
+            <label class="auth-label" for="auth-complete-name" data-auth-i18n="fullNameLabel">Full name</label>
+            <input class="auth-input" id="auth-complete-name" name="fullName" type="text" dir="auto" autocomplete="name"
+              placeholder="Your name" data-auth-placeholder="fullNamePlaceholder" required>
+          </div>
+
+          <div class="auth-field">
+            <label class="auth-label" for="auth-complete-phone" data-auth-i18n="phoneLabel">Phone number</label>
+            <input class="auth-input" id="auth-complete-phone" name="phone" type="tel" dir="auto" autocomplete="tel"
+              placeholder="+1 (555) 234-5678" data-auth-placeholder="phonePlaceholder" required>
+          </div>
+
+          <p class="auth-feedback" id="auth-complete-feedback" role="status" aria-live="polite" hidden></p>
+
+          <button class="auth-primary-btn" id="auth-complete-submit" type="submit">
+            <span class="auth-btn-spinner" aria-hidden="true" hidden></span>
+            <span id="auth-complete-submit-label" data-auth-i18n="completeProfileBtn">Complete Setup</span>
+          </button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <dialog class="cart-confirmation-dialog" id="clear-cart-dialog" aria-labelledby="clear-dialog-title"
+    aria-describedby="clear-dialog-message">
+    <div class="cart-confirmation-content">
+      <div class="cart-confirmation-icon" aria-hidden="true">
+        <span class="material-symbols-outlined">delete_sweep</span>
+      </div>
+      <div>
+        <h2 class="cart-confirmation-title" id="clear-dialog-title">Clear your cart?</h2>
+        <p class="cart-confirmation-message" id="clear-dialog-message">
+          <span id="clear-dialog-before">Are you sure you want to remove all</span>
+          <span class="cart-confirmation-emphasis" id="clear-item-count">0</span>
+          <span id="clear-item-label">items</span>
+          <span id="clear-dialog-after">from your order cart? This action cannot be undone.</span>
+        </p>
+      </div>
+      <div class="cart-confirmation-actions">
+        <button class="cart-confirmation-cancel" id="clear-cart-cancel" type="button" data-dialog-cancel>Cancel</button>
+        <button class="cart-confirmation-confirm" id="clear-cart-confirm" type="button">Clear Cart</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="cart-confirmation-dialog" id="remove-item-dialog" aria-labelledby="remove-dialog-title"
+    aria-describedby="remove-dialog-message">
+    <div class="cart-confirmation-content">
+      <div class="cart-confirmation-icon" aria-hidden="true">
+        <span class="material-symbols-outlined">delete</span>
+      </div>
+      <div>
+        <h2 class="cart-confirmation-title" id="remove-dialog-title">Remove this item?</h2>
+        <p class="cart-confirmation-message" id="remove-dialog-message">
+          <span id="remove-dialog-before">Are you sure you want to remove</span>
+          <span class="cart-confirmation-emphasis" id="remove-item-name"></span>
+          <span id="remove-dialog-after">from your cart?</span>
+        </p>
+      </div>
+      <div class="cart-confirmation-actions">
+        <button class="cart-confirmation-cancel" id="remove-item-cancel" type="button"
+          data-dialog-cancel>Cancel</button>
+        <button class="cart-confirmation-confirm" id="remove-item-confirm" type="button">Remove Item</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="cart-confirmation-dialog" id="delete-comment-dialog" aria-labelledby="delete-comment-dialog-title"
+    aria-describedby="delete-comment-dialog-message">
+    <div class="cart-confirmation-content">
+      <div class="cart-confirmation-icon" aria-hidden="true">
+        <span class="material-symbols-outlined">delete</span>
+      </div>
+      <div>
+        <h2 class="cart-confirmation-title" id="delete-comment-dialog-title">Delete this review?</h2>
+        <p class="cart-confirmation-message" id="delete-comment-dialog-message">
+          Are you sure you want to delete your review? This action cannot be undone.
+        </p>
+      </div>
+      <div class="cart-confirmation-actions">
+        <button class="cart-confirmation-cancel" id="delete-comment-cancel" type="button"
+          data-dialog-cancel>Cancel</button>
+        <button class="cart-confirmation-confirm" id="delete-comment-confirm" type="button">Delete Review</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="cart-confirmation-dialog" id="logout-confirm-dialog" aria-labelledby="logout-dialog-title"
+    aria-describedby="logout-dialog-message">
+    <div class="cart-confirmation-content">
+      <div class="cart-confirmation-icon" aria-hidden="true">
+        <span class="material-symbols-outlined">logout</span>
+      </div>
+      <div>
+        <h2 class="cart-confirmation-title" id="logout-dialog-title">Log out of your account?</h2>
+        <p class="cart-confirmation-message" id="logout-dialog-message">
+          Are you sure you want to log out? You won't be able to access your favorites unless you log back in.
+        </p>
+      </div>
+      <div class="cart-confirmation-actions">
+        <button class="cart-confirmation-cancel" id="logout-dialog-cancel" type="button"
+          data-dialog-cancel>Cancel</button>
+        <button class="cart-confirmation-confirm" id="logout-dialog-confirm" type="button">Log Out</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="cart-confirmation-dialog" id="delete-account-dialog" aria-labelledby="delete-account-dialog-title"
+    aria-describedby="delete-account-dialog-message">
+    <div class="cart-confirmation-content">
+      <div class="cart-confirmation-icon" aria-hidden="true">
+        <span class="material-symbols-outlined">delete_forever</span>
+      </div>
+      <div>
+        <h2 class="cart-confirmation-title" id="delete-account-dialog-title" data-auth-i18n="profileDeleteDialogTitle">
+          Delete your account?</h2>
+        <p class="cart-confirmation-message" id="delete-account-dialog-message" data-auth-i18n="profileDeleteDialogMsg">
+          This will permanently delete your RestoQR account, saved favorites, and profile data. This action cannot be
+          undone.
+        </p>
+        <p class="auth-feedback" id="delete-account-feedback" role="status" aria-live="polite" hidden></p>
+      </div>
+      <div class="cart-confirmation-actions">
+        <button class="cart-confirmation-cancel" id="delete-account-cancel" type="button" data-dialog-cancel
+          data-auth-i18n="profileDeleteCancelBtn">Cancel</button>
+        <button class="cart-confirmation-confirm" id="delete-account-confirm" type="button"
+          data-auth-i18n="profileDeleteBtn">Delete Account</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="cart-confirmation-dialog review-login-dialog" id="review-login-dialog"
+    aria-labelledby="review-login-dialog-title" aria-describedby="review-login-dialog-message">
+    <div class="cart-confirmation-content review-login-content">
+      <div class="cart-confirmation-icon review-login-icon" aria-hidden="true">
+        <span class="material-symbols-outlined">rate_review</span>
+      </div>
+      <div class="review-login-copy">
+        <h2 class="cart-confirmation-title" id="review-login-dialog-title" data-auth-i18n="reviewLoginTitle">Login to
+          publish your review</h2>
+        <p class="cart-confirmation-message" id="review-login-dialog-message" data-auth-i18n="reviewLoginSubtitle">
+          Log in to publish your rating and enjoy your RestoQR account benefits:
+        </p>
+        <ul class="review-login-benefits">
+          <li class="review-login-benefit">
+            <span class="material-symbols-outlined" aria-hidden="true">favorite</span>
+            <span data-auth-i18n="reviewLoginBenefitFavorites">Save your favorite restaurants and dishes</span>
+          </li>
+          <li class="review-login-benefit">
+            <span class="material-symbols-outlined" aria-hidden="true">star</span>
+            <span data-auth-i18n="reviewLoginBenefitReviews">Publish, edit, and manage your ratings &amp; reviews</span>
+          </li>
+          <li class="review-login-benefit">
+            <span class="material-symbols-outlined" aria-hidden="true">sync</span>
+            <span data-auth-i18n="reviewLoginBenefitSync">Keep your saved items synced across devices</span>
+          </li>
+        </ul>
+      </div>
+      <div class="review-login-actions">
+        <button class="review-login-primary-btn" id="review-login-confirm" type="button">
+          <span class="material-symbols-outlined review-login-btn-icon" aria-hidden="true">login</span>
+          <span data-auth-i18n="reviewLoginBtn">Login</span>
+        </button>
+        <button class="review-login-later-btn" id="review-login-later" type="button" data-dialog-cancel>
+          <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+          <span data-auth-i18n="reviewLoginLaterBtn">Later</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer" id="site-footer">
+    <div class="footer-inner">
+      <a class="footer-brand" href="#top" aria-label="RestoQR home">
+        <span class="brand-mark" aria-hidden="true">
+          <img class="qr-desktop qr-light" src="assets/figma/icon-3.svg" width="20" height="20" alt="">
+          <img class="qr-desktop qr-dark" src="assets/figma/icon-qr-dark.svg" width="20" height="20" alt="">
+          <img class="qr-mobile qr-light" src="assets/figma/icon-6.svg" width="16" height="16" alt="">
+          <img class="qr-mobile qr-dark" src="assets/figma/icon-qr-mobile-dark.svg" width="16" height="16" alt="">
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name" data-brand-name>RestoQR</span>
+          <span class="brand-tagline" data-footer-tagline>Fast, single hub for all restaurant menus.</span>
+        </span>
+      </a>
+      <nav class="footer-nav" id="footer-navigation" aria-label="Footer navigation"></nav>
+      <span class="copyright" id="copyright">© 2026 RestoQR</span>
+    </div>
+  </footer>
+
+  <script defer src="js/landing-page.js?v=6"></script>
+  <script defer src="js/i18n.js?v=18"></script>
+  <script defer src="js/state.js?v=2"></script>
+  <script defer src="js/cache.js?v=2"></script>
+  <script defer src="js/error-reporter.js?v=2"></script>
+  <script defer src="js/enums.js?v=3"></script>
+  <script defer src="js/analytics.js?v=3"></script>
+  <script defer src="js/supabase-client.js?v=25"></script>
+  <script defer src="js/animations.js?v=9"></script>
+  <script defer src="js/loading-animation-data.js"></script>
+  <script defer src="js/app-state.js?v=4"></script>
+  <script defer src="js/theme.js?v=4"></script>
+  <script defer src="js/favorites.js?v=12"></script>
+  <script defer src="js/cart.js?v=4"></script>
+  <script defer src="js/home-about.js?v=9"></script>
+  <script defer src="js/directory.js?v=8"></script>
+  <script defer src="js/menu.js?v=27"></script>
+  <script defer src="js/auth.js?v=28"></script>
+  <script defer src="js/app.js?v=18"></script>
+</body>
+
 </html>

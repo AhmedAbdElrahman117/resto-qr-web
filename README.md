@@ -4,18 +4,18 @@
 
 **Every Local Menu, Easy to Browse.**
 
-A fast, zero-bundler, multi-language restaurant discovery & digital QR menu web application engineered with **Vanilla ES6+ JavaScript**, **Supabase (PostgreSQL RPCs, Auth & Edge Functions)**, **Tailwind CSS + Custom Design System**, **Anime.js v4**, **Lottie Web**, and **Sharp**.
+A fast, zero-bundler, multi-language restaurant discovery & digital QR menu web application engineered with **Vanilla ES6+ JavaScript**, **Supabase (PostgreSQL RPCs, Auth & Edge Functions)**, a **Custom CSS Design System**, **Self-Hosted Anime.js v4 & Lottie Web**, **Defense-in-Depth Security**, and **Sharp**.
 
 [![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](#)
 [![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)](#)
 [![JavaScript](https://img.shields.io/badge/JavaScript_ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](#)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](#)
+[![Security](https://img.shields.io/badge/Security-Hardened_CSP_%2B_RLS-dc2626?style=for-the-badge)](#️-security--defense-in-depth)
 [![Supabase](https://img.shields.io/badge/Supabase_v2-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](#)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL_RPCs-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](#)
 [![Node.js](https://img.shields.io/badge/Node.js_18+-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](#)
 [![Sharp](https://img.shields.io/badge/Sharp_WebP-99CC00?style=for-the-badge&logo=sharp&logoColor=black)](#)
 
-[✨ Features](#-core-features) • [🧰 Tech Stack](#-tech-stack-libraries--tools) • [🏗️ Architecture](#️-system-architecture) • [⚡ Engineering Deep Dives](#-advanced-engineering-techniques) • [📸 Screenshots](#-screenshots) • [🚀 Getting Started](#-getting-started)
+[✨ Features](#-core-features) • [🛡️ Security](#️-security--defense-in-depth) • [🧰 Tech Stack](#-tech-stack-libraries--tools) • [🏗️ Architecture](#️-system-architecture) • [⚡ Deep Dives](#-advanced-engineering-techniques) • [📸 Screenshots](#-screenshots) • [🚀 Getting Started](#-getting-started)
 
 </div>
 
@@ -26,11 +26,12 @@ A fast, zero-bundler, multi-language restaurant discovery & digital QR menu web 
 | Area | Highlights |
 | :--- | :--- |
 | **🏠 Discovery & Directory** | Featured top-rated restaurants on Home, full searchable & sortable restaurant directory, live **Open / Closed** badges, ratings, and direct Google Maps links. |
-| **📖 Interactive Restaurant Menus** | Category pills, dedicated **Offers** filter, promotional banner carousel with spring dot indicators, **Grid & List** view modes (persisted per user), dish detail pages, and timed discounts. |
+| **📖 Interactive Restaurant Menus** | Category pills, dedicated **Offers** filter with real total original vs. offer pricing, diagonal **red corner discount ribbons**, promotional banner carousel with spring dots, **Grid & List** view modes (persisted per user), dish detail pages, and timed discounts. |
 | **🎨 Per-Restaurant Custom Themes** | Restaurants can define custom brand palettes (`menu.theme`) that dynamically skin the menu & dish detail pages while preserving Light/Dark mode contrast, golden stars, and red favorite hearts. |
-| **⭐ Ratings & Reviews** | 5-star interactive rating picker, live review composer, edit/delete for your own reviews, owner-first sorting from PostgreSQL, and automatic draft preservation when prompted to log in. |
+| **⭐ Ratings & Reviews** | 5-star interactive rating picker, live review composer, edit/delete for your own reviews, owner-first sorting from PostgreSQL, privacy-scoped customer phone storage, and automatic draft preservation when prompted to log in. |
 | **❤️ Synced Favorites & 🛒 Order Cart** | Save favorite restaurants and dishes synced to Supabase for logged-in accounts; plan orders with a multi-item cart, live discount calculations, and quantity controls. |
-| **🔐 Full Authentication Suite** | Email/Password, two-step **Google OAuth** profile completion, Guest browsing mode with account-gated reviews & favorites, Forgot/Reset Password with 4-digit OTP auto-submit, and full Profile & Account Deletion management. |
+| **🔐 Full Authentication Suite** | Email/Password (8+ char minimum), two-step **Google OAuth** profile completion, Guest browsing mode with account-gated reviews & favorites, hardened Forgot/Reset Password with hashed 4-digit OTP + single-use reset tokens, and full Profile & Account Deletion management. |
+| **🛡️ Defense-in-Depth Security** | Audited against the **Top 20 Web Threats (2024–2026)**: strict `script-src 'self'` CSP, zero third-party script CDNs, column-level PII isolation, atomic OTP brute-force lockout, DNS-verified SSRF protection, and full production security headers (`firebase.json`). |
 | **🌍 7 Languages + Native RTL** | Instant switching between **English, العربية (RTL), Deutsch, Español, Français, 日本語, and 中文** with localized formatting and Western numerals (`ar-EG-u-nu-latn`). |
 | **📱 Responsive & Animated UI** | Tailored Desktop, Tablet, and Mobile layouts, Lottie loading indicator, shimmer skeleton loaders, Anime.js micro-interactions, and a sliding active navigation indicator. |
 
@@ -41,12 +42,26 @@ A fast, zero-bundler, multi-language restaurant discovery & digital QR menu web 
 | Category | Technologies & Versions | Role in RestoQR |
 | :--- | :--- | :--- |
 | **Frontend Languages** | **HTML5**, **CSS3** (Custom Properties, Logical Properties, Grid/Flexbox), **JavaScript (ES6+)** | Zero-bundler Single-Page Application (`index.html` + modular `js/*.js`) with hash routing and instant load times. |
-| **Styling & Design System** | **Tailwind CSS** (CDN) + **Custom CSS Design System** (`css/main.css`) | Light & Dark theme tokens, custom per-restaurant menu theming, responsive breakpoints, and full RTL mirroring. |
-| **Backend & Database** | **Supabase JS SDK `v2`**, **PostgreSQL** (RPCs, Indexes, RLS), **Supabase Auth**, **Supabase Edge Functions** (Deno/TS) | Single-call menu bundling (`get_restaurant_details`), paginated search/sort, Email & Google OAuth, and serverless OTP/account endpoints. |
-| **Motion & Loading** | **Anime.js `v4.3.6`**, **Lottie Web `v5.13.0`** | Spring-eased UI transitions, sliding nav bar, heart pop physics, modal animations, and SVG vector loading screen (`assets/restoqr_loading.json`). |
+| **Styling & Design System** | **Custom CSS Design System** (`css/main.css`) | Light & Dark theme tokens, custom per-restaurant menu theming, red discount ribbons, responsive breakpoints, and full RTL mirroring (zero runtime CSS-in-JS or CDN compilers). |
+| **Backend & Database** | **Supabase JS SDK `v2.120.0`** (self-hosted), **PostgreSQL** (RPCs, Indexes, RLS, Column-Level Grants), **Supabase Auth**, **Supabase Edge Functions** (Deno/TS) | Single-call menu bundling (`get_restaurant_details`), paginated search/sort, Email & Google OAuth, and hardened serverless OTP/password/account endpoints. |
+| **Motion & Loading** | **Anime.js `v4.3.6`** (self-hosted), **Lottie Light `v5.13.0`** (self-hosted) | Spring-eased UI transitions, sliding nav bar, heart pop physics, modal animations, and expression-free SVG vector loading screen (`assets/restoqr_loading.json`). |
+| **Security & Headers** | **Strict CSP (`script-src 'self'`)**, **`firebase.json`**, **`server.mjs`**, **`SECURITY_PLAN.md`** | Zero third-party script execution, HSTS, clickjacking protection (`DENY` + `frame-ancestors 'none'`), COOP/CORP isolation, DNS-verified SSRF & path-traversal defenses. |
 | **Typography & Icons** | **Google Fonts** (`Red Hat Text`, `Instrument Sans`, `Red Hat Mono`, `Cairo`) + **Material Symbols Outlined** | Expressive headings, clean UI copy, tabular monospace pricing/OTP digits, crisp Arabic typography, and vector icons. |
 | **Image Pipeline & Tooling** | **Node.js `v18+`** (ESM HTTP server `server.mjs`), **Sharp `^0.35.6`**, **`scripts/optimize-images.mjs`** | On-the-fly WebP resizing with SSRF protection & 1-hour LRU/TTL cache in dev, plus static pre-build WebP optimization for Firebase Hosting / GitHub Pages. |
 | **Browser Platform APIs** | `Fetch API`, `AbortController`, `localStorage`, `sessionStorage`, `Intl.NumberFormat`, `Intl.DateTimeFormat`, `<dialog>` | Request cancellation, 2-tier caching, draft/route persistence, locale-aware numbers/timezones, and accessible native modals. |
+
+---
+
+## 🛡️ Security & Defense-in-Depth
+
+RestoQR Web was audited and hardened against the **Top 20 Website Security Threats of 2024–2026** (OWASP Top 10, OWASP API Security Top 10, and modern supply-chain / auth / SSRF vectors). See the complete threat matrix, danger ratings, and attack-test results in [**`SECURITY_PLAN.md`**](SECURITY_PLAN.md).
+
+| Layer | Implemented Protections |
+| :--- | :--- |
+| **🔑 Auth & Password Reset** | Single-use 64-hex `reset_token` (SHA-256 hashed, `10 min` TTL, atomic `consume_reset_token`, kept in memory only); CSPRNG 4-digit OTPs (`crypto.getRandomValues`) stored as salted SHA-256 hashes; atomic row-locked **5-attempt lockout** (`verify_otp_attempt`); `20s` cooldown + `5/hr` send cap; `8–72` char password enforcement across all 7 languages. |
+| **🗄️ Database, RLS & Privacy** | RLS enabled on **100% of `public` tables (17/17)**; revoked `get_user_by_email` from `anon`/`authenticated` (replaced with minimal `get_account_providers`); column-level `SELECT` on `public.comments` hiding `guest_id` and `user_phone` from public reads; `user_phone` scoped privately to comment authors & restaurant owners; server-side review rate limit (`5/hr`) and `CHECK` constraints. |
+| **🧩 Supply Chain & XSS** | Zero third-party JS CDNs (removed `cdn.tailwindcss.com` and external script CDNs); pinned vendor libraries self-hosted under `js/vendor/` (`anime.umd.min.js`, expression-free `lottie_light.min.js`, `supabase.umd.js`); zero `innerHTML`/`eval` sinks; strict `Content-Security-Policy` with `script-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`. |
+| **🌐 Server, SSRF & Headers** | DNS-verified HTTPS-only host allowlist on `/api/image` blocking all private/loopback/link-local/IPv6-mapped IPs, `redirect: "error"`, `image/*` check, `8 MB` & `40M`-pixel Sharp decompression-bomb limits; strict static file allowlist blocking dotfiles/traversal; production `firebase.json` + `server.mjs` headers (`HSTS`, `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `COOP`, `CORP`, `nosniff`, `Permissions-Policy`). |
 
 ---
 
@@ -170,7 +185,7 @@ Click any section below to inspect how each subsystem is engineered under the ho
 
 <br>
 
-- **Local Dev Server (`server.mjs`)**: Serves the app on port `5500` and intercepts image requests with `?w=...&q=...` query parameters to return resized **WebP** images via `sharp`, backed by an in-memory 150-entry / 1-hour cache and private-IP SSRF protection (`isPrivateOrBlockedHost`).
+- **Local Dev Server (`server.mjs`)**: Serves the app on port `5500` with full security headers, a strict static file allowlist, and an SSRF-hardened `/api/image` Sharp WebP proxy (HTTPS-only allowlisted host, DNS resolution private-IP rejection, `redirect: "error"`, `8 MB` / `40M`-pixel caps, and 150-entry / 1-hour LRU cache).
 - **Static Hosting Build (`scripts/optimize-images.mjs`)**: Pre-converts local assets into optimized `.webp` files for zero-backend deployments on **Firebase Hosting** or **GitHub Pages**.
 
 </details>
@@ -210,12 +225,15 @@ Click any section below to inspect how each subsystem is engineered under the ho
 
 ```text
 resto_qr_web/
-├── index.html                  # Single-page application markup (all routes & native <dialog>s)
-├── server.mjs                  # Local dev server (port 5500) with Sharp WebP image optimization
+├── index.html                  # Single-page application markup (strict CSP, all routes & <dialog>s)
+├── firebase.json               # Production Firebase Hosting config (HSTS, CSP, framing & cache headers)
+├── SECURITY_PLAN.md            # Top 20 Website Security Threats (2024–2026) & hardening audit report
+├── server.mjs                  # Hardened local dev server (port 5500) with SSRF-safe Sharp WebP proxy
 ├── package.json                # npm scripts & Sharp dev dependency
 ├── css/
-│   └── main.css                # Complete design system, Light/Dark themes, RTL & responsive rules
+│   └── main.css                # Complete design system, Light/Dark themes, ribbons, RTL & responsive rules
 ├── js/
+│   ├── vendor/                 # Self-hosted pinned libs (anime.umd.min.js, lottie_light.min.js, supabase.umd.js)
 │   ├── head-init.js            # Early theme/direction bootstrap (prevents FOUC)
 │   ├── i18n.js                 # 7-language dictionary & locale formatters
 │   ├── state.js                # Global runtime state & active route references
