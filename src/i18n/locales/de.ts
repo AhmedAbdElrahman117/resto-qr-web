@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { LocaleBundle } from "@/i18n/types";
 
 const bundle: LocaleBundle = {
@@ -87,7 +86,7 @@ const bundle: LocaleBundle = {
     removeItemConfirm: "Entfernen",
     removeLabel: "Entfernen",
     quantityForAria: (name: string | number) => `Menge für ${name}`,
-    itemWord: (count: string | number) => "Artikel",
+    itemWord: (_count: string | number) => "Artikel",
     restaurantsLoadErrorTitle: "Empfohlene Restaurants konnten nicht geladen werden",
     restaurantsLoadErrorOffline: "Sie scheinen offline zu sein. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
     restaurantsLoadErrorTimeout: "Das Laden dauert länger als erwartet. Bitte versuchen Sie es erneut.",

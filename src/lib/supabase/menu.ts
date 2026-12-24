@@ -15,7 +15,6 @@ import {
 import { fetchTableExactCount } from "@/lib/supabase/restaurants";
 import { isUuid } from "@/lib/url-safety";
 import type {
-  MenuBanner,
   MenuCategory,
   MenuItem,
   MenuSortBy,

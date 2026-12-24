@@ -81,5 +81,6 @@ export interface LocaleBundle {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ui: Record<string, any>;
   page: PageTranslations;
-  auth: Record<string, string>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  auth: Record<string, any>;
 }

@@ -11,6 +11,8 @@ interface LottieLoaderProps {
 export function LottieLoader({ visible }: LottieLoaderProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const animRef = useRef<AnimationItem | null>(null);
+  const visibleRef = useRef(visible);
+  visibleRef.current = visible;
 
   useEffect(() => {
     let cancelled = false;
@@ -32,11 +34,11 @@ export function LottieLoader({ visible }: LottieLoaderProps) {
         container: containerRef.current,
         renderer: "svg",
         loop: !prefersReducedMotion,
-        autoplay: !prefersReducedMotion && visible,
+        autoplay: !prefersReducedMotion && visibleRef.current,
         animationData: clonedData
       });
       animRef.current = anim;
-      if (visible && !prefersReducedMotion) {
+      if (visibleRef.current && !prefersReducedMotion) {
         anim.resize();
         anim.goToAndPlay(0, true);
       }
