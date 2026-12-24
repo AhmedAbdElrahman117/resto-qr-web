@@ -1,0 +1,35 @@
+@import "tailwindcss";
+@import "../styles/design-system.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-outline: var(--outline);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-tint: var(--brand-tint);
+  --color-logo-bg: var(--logo-bg);
+  --color-danger: var(--control-danger);
+  --color-danger-ink: var(--danger-ink);
+  --color-heart: #ef4444;
+
+  --font-display: var(--font-red-hat-text), var(--font-cairo), sans-serif;
+  --font-body: var(--font-instrument-sans), var(--font-cairo), sans-serif;
+  --font-mono: var(--font-red-hat-mono), monospace;
+
+  --breakpoint-xs: 480px;
+  --breakpoint-sm: 768px;
+  --breakpoint-md: 900px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1121px;
+}
+
+.loading-animation:empty {
+  display: none;
+}
