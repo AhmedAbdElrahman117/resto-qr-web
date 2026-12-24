@@ -1,15 +1,34 @@
 {
-  "name": "resto_qr_web",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "resto-qr-web",
+  "version": "2.0.0",
+  "private": true,
   "scripts": {
-    "start": "node server.mjs",
-    "optimize:images": "node scripts/optimize-images.mjs"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "audit:deadcode": "knip"
   },
-  "keywords": [],
-  "type": "commonjs",
-  "devDependencies": {
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
+    "animejs": "4.3.6",
+    "lottie-web": "5.13.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@typescript/native": "npm:typescript@^7.1.2",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "^16.5.3",
+    "knip": "^6.58.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }
