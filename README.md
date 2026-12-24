@@ -55,7 +55,7 @@ RestoQR Web was audited and hardened against the **Top 20 Website Security Threa
 | Category | Technologies & Versions | Role in RestoQR |
 | :--- | :--- | :--- |
 | **Framework & Runtime** | **Next.js `16.5.3`** (App Router, Turbopack), **React `19.3.1`**, **Node.js `20.9+`** | Hybrid App Router architecture (17 routes including static `/head-init.js`), dynamic `/menu/[restaurantId]` & `/dish/[restaurantId]/[itemId]` deep-linking, and built-in Sharp image optimization. |
-| **Language & Quality Gates** | **TypeScript `7.1.2`** (`@typescript/native` Go compiler, side-by-side with `@typescript/typescript6` for `typescript-eslint`), **ESLint `9`** (native `eslint-config-next` flat config), **Knip `6.58`** | End-to-end strict type safety across Supabase RPC contracts, 7 locale bundles, and automated zero-dead-code enforcement (`npm run audit:deadcode`). |
+| **Language & Quality Gates** | **TypeScript `7.1.2`** (`@typescript/native` Go compiler, side-by-side with `@typescript/typescript6` for `typescript-eslint`), **ESLint `10`** (native `eslint-config-next` flat config), **Knip `6.58`** | End-to-end strict type safety across Supabase RPC contracts, 7 locale bundles, and automated zero-dead-code enforcement (`npm run audit:deadcode`). |
 | **Styling & Design System** | **Tailwind CSS `4.3.5`** (`@tailwindcss/postcss`) + **CSS Custom Properties** (`src/app/globals.css`, `src/styles/design-system.css`) | `@theme inline` token binding for Light/Dark modes, dynamic per-restaurant menu theming, red discount ribbons, responsive breakpoints, and full RTL mirroring. |
 | **Backend & Database** | **Supabase JS SDK `2.120.0`**, **PostgreSQL** (RPCs, Indexes, RLS, Column-Level Grants), **Supabase Auth**, **Supabase Edge Functions** (Deno/TS) | Single-call menu bundling (`get_restaurant_details`), paginated search/sort, Email & Google OAuth, and hardened serverless OTP/password/account endpoints. |
 | **Motion & Loading** | **Anime.js `4.3.6`**, **Lottie Web `5.13.0`** (`lottie_light`) | Global spring-hover physics (`AnimationBootstrap`), route/menu/auth entrances, cart stepper ticks, OTP pops, feedback shake (`AnimatedFeedback`), 5-slot sliding banner carousel, sliding navbar indicator, and lifecycle-safe SVG loading (`public/assets/restoqr_loading.json`). |
@@ -217,7 +217,7 @@ resto_qr_web/
 ├── next.config.ts              # Security headers, AVIF/WebP Sharp images & SSRF remotePatterns
 ├── tsconfig.json               # Strict TypeScript config (noUnusedLocals, noUnusedParameters)
 ├── postcss.config.mjs          # Tailwind CSS v4 PostCSS plugin
-├── eslint.config.mjs           # ESLint 9 + Next.js Core Web Vitals & TypeScript rules
+├── eslint.config.mjs           # ESLint 10 + Next.js Core Web Vitals & TypeScript rules
 ├── knip.json                   # Automated zero-dead-code & unused-dependency audit config
 ├── package.json                # Dependencies & scripts (dev, build, start, lint, typecheck, audit:deadcode)
 ├── SECURITY_PLAN.md            # Top 20 Website Security Threats (2024–2026) & hardening audit report
