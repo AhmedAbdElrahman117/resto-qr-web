@@ -166,7 +166,13 @@ export default function VerifyCodePage() {
       const nextCount = resendAttempts + 1;
       setResendAttempts(nextCount);
       setCooldownLeft(getCooldownSeconds(nextCount));
-      setFeedback({ text: auth.otpResentSuccess || "A new verification code was sent.", type: "success" });
+      setFeedback({
+        text:
+          typeof auth.msgCodeResent === "function"
+            ? auth.msgCodeResent(targetEmail)
+            : "A new verification code was sent.",
+        type: "success"
+      });
     } catch (err) {
       setFeedback({
         text: err instanceof Error ? err.message : auth.errOtpSendFailed || "Couldn't send code.",
@@ -182,7 +188,7 @@ export default function VerifyCodePage() {
     verifyMode === "signup"
       ? auth.backToSignUp || "Back to Sign Up"
       : verifyMode === "profile"
-        ? auth.backToProfile || "Back to Profile"
+        ? auth.profileMenuLabel || "Profile"
         : auth.changeEmail || "Change email";
 
   return (

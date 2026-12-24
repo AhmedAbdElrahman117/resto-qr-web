@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useI18n } from "@/providers/I18nProvider";
 import { useFavorites } from "@/providers/FavoritesProvider";
+import { RestoQRCache } from "@/lib/cache";
 import { fetchHomeStats, fetchTopRatedRestaurants } from "@/lib/supabase/restaurants";
 import { RestoQRAnalytics } from "@/lib/analytics";
 import { reportError, RestoQRFetchError } from "@/lib/error-reporter";
@@ -33,35 +34,46 @@ export default function HomePage() {
 
   const statsListRef = useRef<HTMLDivElement | null>(null);
   const restGridRef = useRef<HTMLDivElement | null>(null);
+  const uiRef = useRef({
+    language,
+    statsLoadErrorGeneric: ui.statsLoadErrorGeneric || "Could not load stats.",
+    restaurantsLoadErrorGeneric: ui.restaurantsLoadErrorGeneric || "Could not load restaurants."
+  });
+  useEffect(() => {
+    uiRef.current = {
+      language,
+      statsLoadErrorGeneric: ui.statsLoadErrorGeneric || "Could not load stats.",
+      restaurantsLoadErrorGeneric: ui.restaurantsLoadErrorGeneric || "Could not load restaurants."
+    };
+  }, [language, ui.restaurantsLoadErrorGeneric, ui.statsLoadErrorGeneric]);
 
   useEffect(() => {
     document.title = page.pageTitle;
   }, [page.pageTitle]);
 
-  const loadStats = useCallback(
-    async (forceRefresh = false) => {
-      setStatsStatus("loading");
-      setStatsError("");
-      try {
-        const data = await fetchHomeStats({ forceRefresh });
-        setStats(data);
-        setStatsStatus("ready");
-      } catch (error) {
-        const msg =
-          error instanceof RestoQRFetchError
-            ? error.userMessage
-            : ui.statsLoadErrorGeneric || "Could not load stats.";
-        reportError(error, { feature: "home-stats", language });
-        setStatsError(msg);
-        setStatsStatus("error");
-      }
-    },
-    [language, ui.statsLoadErrorGeneric]
-  );
+  const loadStats = useCallback(async (forceRefresh = false) => {
+    const hasCached = !forceRefresh && Boolean(RestoQRCache.get("home_stats"));
+    if (!hasCached) setStatsStatus("loading");
+    setStatsError("");
+    try {
+      const data = await fetchHomeStats({ forceRefresh });
+      setStats(data);
+      setStatsStatus("ready");
+    } catch (error) {
+      const msg =
+        error instanceof RestoQRFetchError
+          ? error.userMessage
+          : uiRef.current.statsLoadErrorGeneric;
+      reportError(error, { feature: "home-stats", language: uiRef.current.language });
+      setStatsError(msg);
+      setStatsStatus("error");
+    }
+  }, []);
 
   const loadRestaurants = useCallback(
     async (forceRefresh = false) => {
-      setRestStatus("loading");
+      const hasCached = !forceRefresh && Boolean(RestoQRCache.get("top_restaurants_v2:limit=10"));
+      if (!hasCached) setRestStatus("loading");
       setRestError("");
       try {
         const data = await fetchTopRatedRestaurants({ limit: 10, forceRefresh });
@@ -72,13 +84,13 @@ export default function HomePage() {
         const msg =
           error instanceof RestoQRFetchError
             ? error.userMessage
-            : ui.restaurantsLoadErrorGeneric || "Could not load restaurants.";
-        reportError(error, { feature: "home-featured-restaurants", language });
+            : uiRef.current.restaurantsLoadErrorGeneric;
+        reportError(error, { feature: "home-featured-restaurants", language: uiRef.current.language });
         setRestError(msg);
         setRestStatus("error");
       }
     },
-    [language, refreshFavoriteRestaurantsFromData, ui.restaurantsLoadErrorGeneric]
+    [refreshFavoriteRestaurantsFromData]
   );
 
   useEffect(() => {

@@ -11,7 +11,7 @@ import { AnimatedFeedback } from "@/components/shared/AnimatedFeedback";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
-  const { auth } = useI18n();
+  const { auth, ui } = useI18n();
   const {
     resetEmail,
     setResetEmail,
@@ -67,7 +67,7 @@ export default function ResetPasswordPage() {
         <section className="auth-card auth-card-centered" aria-labelledby="auth-reset-title">
           <Link className="auth-back-link" href={isProfileOrigin ? "/profile" : "/login"}>
             <span className="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-            <span>{isProfileOrigin ? auth.backToProfile || "Back to Profile" : auth.backToSignIn || "Back to Login"}</span>
+            <span>{isProfileOrigin ? auth.profileMenuLabel || "Profile" : auth.backToSignIn || "Back to Login"}</span>
           </Link>
 
           <header className="auth-header auth-header-with-icon">
@@ -118,7 +118,7 @@ export default function ResetPasswordPage() {
             <button className="auth-primary-btn" type="submit" disabled={submitting}>
               {submitting && <span className="auth-btn-spinner" aria-hidden="true" />}
               <span>
-                {submitting ? auth.savingBtn || "Saving…" : auth.changePasswordBtn || "Change Password"}
+                {submitting ? ui.commentSavingAction || "Saving…" : auth.changePasswordBtn || "Change Password"}
               </span>
             </button>
           </form>

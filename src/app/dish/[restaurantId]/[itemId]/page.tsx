@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useI18n } from "@/providers/I18nProvider";
 import { useTheme } from "@/providers/ThemeProvider";
 import { useCart } from "@/providers/CartProvider";
 import { useAuth } from "@/providers/AuthProvider";
+import { useFavorites } from "@/providers/FavoritesProvider";
+import { RestoQRRestaurantCache } from "@/lib/cache";
 import { fetchRestaurantMenuBundle } from "@/lib/supabase/menu";
 import { getServerNowMs } from "@/lib/supabase/clock";
 import { formatCurrency, getItemDiscountPercent } from "@/lib/formatters";
@@ -24,50 +26,140 @@ export default function DishDetailPage() {
   const { applyMenuTheme, menuThemeStyle, isMenuThemed } = useTheme();
   const { getItemQuantity, addItem, setItemQuantity } = useCart();
   const { user } = useAuth();
+  const { favoriteDishes } = useFavorites();
 
   const [status, setStatus] = useState<"loading" | "ready" | "not_found">("loading");
   const [bundle, setBundle] = useState<RestaurantMenuBundle | null>(null);
   const [item, setItem] = useState<MenuItem | null>(null);
   const [justAddedQty, setJustAddedQty] = useState<number | null>(null);
 
-  // Hydrate bundle cleanly even on direct deep-link navigation!
+  const reviewerId = user?.id ?? null;
+  const offersLabelRef = useRef(ui.filterOffers || "Offers");
+  const favoriteDishesRef = useRef(favoriteDishes);
+  useEffect(() => {
+    offersLabelRef.current = ui.filterOffers || "Offers";
+  }, [ui.filterOffers]);
+  useEffect(() => {
+    favoriteDishesRef.current = favoriteDishes;
+  }, [favoriteDishes]);
+
+  // Hydrate bundle cleanly even on direct deep-link navigation (zero-flash on cache hit)
   useEffect(() => {
     let active = true;
-    setStatus("loading");
+    const cached = RestoQRRestaurantCache.getRestaurant(restaurantId)?.details;
+    if (!cached) {
+      setStatus("loading");
+    }
     setJustAddedQty(null);
 
+    const resolveFromFavoritesFallback = (fallbackData: RestaurantMenuBundle | null) => {
+      const savedDish = favoriteDishesRef.current.find(
+        (d) => d.id === itemId && (!restaurantId || d.restaurantId === restaurantId)
+      );
+      if (!savedDish) return null;
+      const syntheticBundle: RestaurantMenuBundle = fallbackData || {
+        restaurantId: savedDish.restaurantId || restaurantId,
+        menuId: null,
+        serverNow: null,
+        restaurant: {
+          id: savedDish.restaurantId || restaurantId,
+          name: savedDish.restaurantName || "Restaurant",
+          category: "",
+          description: "",
+          address: "",
+          phone: "",
+          phoneHref: "#",
+          imageUrl: savedDish.imageUrl || "/assets/figma/hero.webp",
+          imageAlt: savedDish.restaurantName || "Restaurant",
+          rating: null,
+          ratingCount: 0,
+          menuUrl: null,
+          latitude: null,
+          longitude: null,
+          directionsUrl: "https://www.google.com/maps",
+          opensAt: null,
+          closesAt: null,
+          isOpenNow: null,
+          isOpen: null,
+          isFavorite: false,
+          createdAt: new Date().toISOString()
+        },
+        theme: null,
+        categories: savedDish.category
+          ? [{ id: savedDish.category, label: savedDish.category, imageUrl: null, itemsCount: 1 }]
+          : [],
+        banners: [],
+        offers: [],
+        items: [],
+        comments: [],
+        totalComments: 0
+      };
+      const syntheticItem: MenuItem = {
+        id: savedDish.id,
+        name: savedDish.title,
+        category: savedDish.category || "",
+        price: savedDish.price,
+        oldPrice: savedDish.oldPrice ?? null,
+        discountPercent: null,
+        description: savedDish.description || "",
+        createdAt: new Date().toISOString(),
+        expiresAt: null,
+        imageUrl: savedDish.imageUrl || "/assets/figma/hero.webp",
+        imageAlt: savedDish.title,
+        isOffer: false,
+        details: {
+          categoryLabel: savedDish.category || "",
+          prepTimeMinutes: { min: 10, max: 15 },
+          calories: 480,
+          ingredients: []
+        }
+      };
+      return { syntheticBundle, syntheticItem };
+    };
+
     void fetchRestaurantMenuBundle(restaurantId, {
-      guestId: user?.isGuest ? user.id : null,
-      offersLabel: ui.filterOffers || "Offers"
+      guestId: reviewerId,
+      offersLabel: offersLabelRef.current
     })
       .then((data) => {
         if (!active) return;
-        if (!data) {
-          setStatus("not_found");
-          return;
-        }
-        applyMenuTheme(data.theme);
-        setBundle(data);
-
         const found =
-          data.items.find((entry) => entry.id === itemId) ||
-          data.offers.find((entry) => entry.id === itemId) ||
+          data?.items.find((entry) => entry.id === itemId) ||
+          data?.offers.find((entry) => entry.id === itemId) ||
           null;
-        if (!found) {
-          setStatus("not_found");
+        if (data && found) {
+          applyMenuTheme(data.theme);
+          setBundle(data);
+          setItem(found);
+          setStatus("ready");
           return;
         }
-        setItem(found);
-        setStatus("ready");
+        const fallback = resolveFromFavoritesFallback(data);
+        if (fallback) {
+          applyMenuTheme(fallback.syntheticBundle.theme);
+          setBundle(fallback.syntheticBundle);
+          setItem(fallback.syntheticItem);
+          setStatus("ready");
+          return;
+        }
+        setStatus("not_found");
       })
       .catch(() => {
-        if (active) setStatus("not_found");
+        if (!active) return;
+        const fallback = resolveFromFavoritesFallback(null);
+        if (fallback) {
+          setBundle(fallback.syntheticBundle);
+          setItem(fallback.syntheticItem);
+          setStatus("ready");
+        } else {
+          setStatus("not_found");
+        }
       });
 
     return () => {
       active = false;
     };
-  }, [applyMenuTheme, itemId, restaurantId, ui.filterOffers, user]);
+  }, [applyMenuTheme, itemId, restaurantId, reviewerId]);
 
   // Live discount expiry revert while viewing Dish Detail
   useEffect(() => {

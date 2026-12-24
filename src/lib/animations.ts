@@ -68,22 +68,14 @@ export function animateDropdownOpen(menu: Element | null): void {
   });
 }
 
-export function animateThemeChange(activeIcon: Element | null): void {
-  if (typeof document !== "undefined") {
-    runAnime(document.body, {
-      opacity: [0.94, 1],
-      duration: 200,
-      ease: "out(2)"
-    });
-  }
-  if (activeIcon) {
-    runAnime(activeIcon, {
-      rotate: [-20, 0],
-      scale: [0.9, 1],
-      duration: 260,
-      ease: "out(3)"
-    });
-  }
+export function animateThemeIcon(activeIcon: Element | null): void {
+  if (!activeIcon) return;
+  runAnime(activeIcon, {
+    rotate: [-20, 0],
+    scale: [0.9, 1],
+    duration: 260,
+    ease: "out(3)"
+  });
 }
 
 export function animateFeedback(el: Element | null, tone: "error" | "success"): void {
@@ -376,6 +368,7 @@ const HOVERABLE_SELECTOR = [
   ".profile-reset-btn", ".profile-save-btn", ".profile-delete-btn",
   ".cart-quantity button", ".cart-remove", ".cart-clear", ".contact-card",
   ".cart-confirmation-cancel", ".cart-confirmation-confirm",
+  ".review-login-primary-btn", ".review-login-later-btn",
   ".about-feature-card", ".stat-card", ".global-state-action",
   ".auth-primary-btn", ".auth-secondary-btn", ".auth-play-btn", ".auth-back-link"
 ].join(", ");

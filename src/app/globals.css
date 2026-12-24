@@ -33,3 +33,7 @@
 .loading-animation:empty {
   display: none;
 }
+
+dialog:modal {
+  margin: auto;
+}

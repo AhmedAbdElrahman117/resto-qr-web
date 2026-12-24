@@ -98,7 +98,7 @@ export default function FavoritesPage() {
               href="/login"
               onClick={() => saveAuthReturnRoute("/favorites")}
             >
-              {ui.favoritesAuthGateAction || "Go to Login"}
+              {ui.favoritesGoToLogin || "Go to Login"}
             </Link>
           </section>
         ) : activeList.length === 0 ? (
@@ -115,9 +115,9 @@ export default function FavoritesPage() {
             </h2>
             <p className="favorites-empty-description">
               {activeTab === "restaurants"
-                ? ui.favoritesEmptyRestaurantsDesc ||
+                ? ui.favoritesEmptyRestaurantsDescription ||
                   "Tap the heart icon on any restaurant card to save it here for quick access."
-                : ui.favoritesEmptyDishesDesc ||
+                : ui.favoritesEmptyDishesDescription ||
                   "Tap the heart icon on any dish to keep it handy for your next order."}
             </p>
             <Link className="primary-action favorites-empty-action" href="/restaurants">
@@ -164,7 +164,7 @@ export default function FavoritesPage() {
                       </Link>
                       <div className="favorites-card-footer favorites-restaurant-footer">
                         <Link className="favorites-visit-btn" href={href}>
-                          <span>{ui.favoritesVisitMenu || "View Menu"}</span>
+                          <span>{ui.favoritesVisit || "Visit"}</span>
                           <span className="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
                         </Link>
                         <button

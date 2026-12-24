@@ -12,7 +12,7 @@ const PHONE_RE = /^[+]?[0-9 ().-]{6,20}$/;
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { auth } = useI18n();
+  const { auth, ui } = useI18n();
   const {
     user,
     setUser,
@@ -80,7 +80,7 @@ export default function ProfilePage() {
         firstName: extractFirstName(finalName, user.email),
         phone: finalPhone
       });
-      setFeedback({ text: auth.profileSaveSuccess || "Profile updated successfully.", type: "success" });
+      setFeedback({ text: auth.profileSavedMsg || "Your account information has been updated.", type: "success" });
     } catch (err) {
       setFeedback({
         text: err instanceof Error ? err.message : auth.errAuthUnexpected || "Could not save profile.",
@@ -291,7 +291,7 @@ export default function ProfilePage() {
                   <button className="profile-save-btn" type="submit" disabled={!isDirty || saving}>
                     {saving && <span className="auth-btn-spinner" aria-hidden="true" />}
                     <span className="material-symbols-outlined profile-save-icon" aria-hidden="true">save</span>
-                    <span>{saving ? auth.savingBtn || "Saving…" : auth.profileSaveBtn || "Save Changes"}</span>
+                    <span>{saving ? ui.commentSavingAction || "Saving…" : auth.profileSaveBtn || "Save Changes"}</span>
                   </button>
                 </div>
               </form>

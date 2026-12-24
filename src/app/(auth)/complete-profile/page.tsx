@@ -170,7 +170,7 @@ export default function CompleteProfilePage() {
             <button className="auth-primary-btn" type="submit" disabled={submitting}>
               {submitting && <span className="auth-btn-spinner" aria-hidden="true" />}
               <span>
-                {submitting ? auth.savingBtn || "Saving…" : auth.completeProfileBtn || "Complete Setup"}
+                {submitting ? auth.completingProfileBtn || "Saving profile…" : auth.completeProfileBtn || "Complete Setup"}
               </span>
             </button>
           </form>

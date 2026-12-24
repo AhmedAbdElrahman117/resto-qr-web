@@ -102,7 +102,7 @@ export default function LoginPage() {
         const providerInfo = await getAccountProvidersByEmail(trimmedEmail);
         if (providerInfo && providerInfo.providers.includes("google") && !providerInfo.hasPassword) {
           setFeedback(
-            auth.errGoogleOnlyAccount ||
+            auth.errGoogleProviderRequired ||
               "This email is registered with Google. Please tap Continue with Google."
           );
           return;

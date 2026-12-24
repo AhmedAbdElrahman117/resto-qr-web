@@ -10,7 +10,7 @@ import { useCart } from "@/providers/CartProvider";
 import { useFavorites } from "@/providers/FavoritesProvider";
 import { useAuth, isAuthPath } from "@/providers/AuthProvider";
 import { formatNumber } from "@/lib/formatters";
-import { animateDropdownOpen, animateHover, animateThemeChange } from "@/lib/animations";
+import { animateDropdownOpen, animateHover, animateThemeIcon } from "@/lib/animations";
 import type { Locale } from "@/i18n/types";
 
 function SlidingNav({
@@ -189,7 +189,7 @@ export function SiteHeader() {
     const icon = themeBtnRef.current?.querySelector(
       theme === "light" ? ".theme-icon-sun" : ".theme-icon-moon"
     );
-    animateThemeChange(icon || null);
+    animateThemeIcon(icon || null);
   };
 
   const isAuthenticated = Boolean(user && !user.isGuest);
@@ -368,7 +368,7 @@ export function SiteHeader() {
                     }}
                   >
                     <span className="material-symbols-outlined" aria-hidden="true">person</span>
-                    <span>{auth.profileNavLabel || "Profile"}</span>
+                    <span>{auth.profileMenuLabel || "Profile"}</span>
                   </button>
                   <button
                     type="button"
@@ -380,7 +380,7 @@ export function SiteHeader() {
                     }}
                   >
                     <span className="material-symbols-outlined" aria-hidden="true">logout</span>
-                    <span>{auth.logoutBtn || "Log out"}</span>
+                    <span>{auth.logoutMenuLabel || "Logout"}</span>
                   </button>
                 </>
               )}
@@ -408,7 +408,7 @@ export function SiteHeader() {
                     }}
                   >
                     <span className="material-symbols-outlined" aria-hidden="true">logout</span>
-                    <span>{auth.logoutBtn || "Log out"}</span>
+                    <span>{auth.logoutMenuLabel || "Logout"}</span>
                   </button>
                 </>
               )}

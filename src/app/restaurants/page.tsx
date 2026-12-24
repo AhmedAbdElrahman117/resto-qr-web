@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useI18n } from "@/providers/I18nProvider";
 import { useFavorites } from "@/providers/FavoritesProvider";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { RestoQRCache } from "@/lib/cache";
 import { fetchRestaurantsPage } from "@/lib/supabase/restaurants";
 import { RestoQRAnalytics } from "@/lib/analytics";
 import { reportError, RestoQRFetchError } from "@/lib/error-reporter";
@@ -40,6 +41,16 @@ export default function RestaurantsDirectoryPage() {
   const gridRef = useRef<HTMLDivElement | null>(null);
   const reqSeqRef = useRef(0);
   const snapshotRef = useRef<string | null>(null);
+  const uiRef = useRef({
+    language,
+    restaurantsLoadErrorGeneric: ui.restaurantsLoadErrorGeneric || "Could not load restaurants."
+  });
+  useEffect(() => {
+    uiRef.current = {
+      language,
+      restaurantsLoadErrorGeneric: ui.restaurantsLoadErrorGeneric || "Could not load restaurants."
+    };
+  }, [language, ui.restaurantsLoadErrorGeneric]);
 
   useEffect(() => {
     document.title = `${page.directory.title} — RestoQR`;
@@ -54,7 +65,9 @@ export default function RestaurantsDirectoryPage() {
   const loadDirectory = useCallback(
     async (opts: { forceRefresh?: boolean; signal?: AbortSignal } = {}) => {
       const seq = ++reqSeqRef.current;
-      setStatus("loading");
+      const cacheKey = `restaurants_page_v2:p=${currentPage}:s=20:sort=${sort}:dir=${order}:q=${debouncedSearch.trim().toLowerCase()}`;
+      const hasCached = !opts.forceRefresh && Boolean(RestoQRCache.get(cacheKey));
+      if (!hasCached) setStatus("loading");
       setErrorMessage("");
       try {
         if (sort === "recent" && currentPage === 1 && !snapshotRef.current) {
@@ -84,13 +97,13 @@ export default function RestaurantsDirectoryPage() {
         const msg =
           error instanceof RestoQRFetchError
             ? error.userMessage
-            : ui.restaurantsLoadErrorGeneric || "Could not load restaurants.";
-        reportError(error, { feature: "directory-list", language });
+            : uiRef.current.restaurantsLoadErrorGeneric;
+        reportError(error, { feature: "directory-list", language: uiRef.current.language });
         setErrorMessage(msg);
         setStatus("error");
       }
     },
-    [currentPage, debouncedSearch, language, order, refreshFavoriteRestaurantsFromData, sort, ui.restaurantsLoadErrorGeneric]
+    [currentPage, debouncedSearch, order, refreshFavoriteRestaurantsFromData, sort]
   );
 
   useEffect(() => {
@@ -190,7 +203,7 @@ export default function RestaurantsDirectoryPage() {
                 <span className="material-symbols-outlined" aria-hidden="true">
                   {order === "asc" ? "arrow_upward" : "arrow_downward"}
                 </span>
-                <span>{order === "asc" ? ui.sortAsc || "Asc" : ui.sortDesc || "Desc"}</span>
+                <span>{order === "asc" ? ui.sortOrderAsc || "Asc" : ui.sortOrderDesc || "Desc"}</span>
               </button>
             </div>
           </div>

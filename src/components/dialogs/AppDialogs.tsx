@@ -3,6 +3,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { animateDialogEntrance } from "@/lib/animations";
+import { formatNumber } from "@/lib/formatters";
+import { AnimatedFeedback } from "@/components/shared/AnimatedFeedback";
 import { useAuth } from "@/providers/AuthProvider";
 import { useCart } from "@/providers/CartProvider";
 import { useI18n } from "@/providers/I18nProvider";
@@ -64,7 +66,7 @@ export function BaseDialog({
 
 export function AppDialogs() {
   const router = useRouter();
-  const { ui, auth } = useI18n();
+  const { ui, auth, meta } = useI18n();
   const {
     totalCount,
     clearDialogOpen,
@@ -138,7 +140,7 @@ export function AppDialogs() {
             </h2>
             <p className="cart-confirmation-message" id="clear-dialog-message">
               <span>{ui.clearDialogBefore} </span>
-              <span className="cart-confirmation-emphasis">{totalCount}</span>{" "}
+              <span className="cart-confirmation-emphasis">{formatNumber(totalCount, meta.locale)}</span>{" "}
               <span>{typeof ui.itemWord === "function" ? ui.itemWord(totalCount) : "items"} </span>
               <span>{ui.clearDialogAfter}</span>
             </p>
@@ -219,10 +221,10 @@ export function AppDialogs() {
           </div>
           <div>
             <h2 className="cart-confirmation-title" id="logout-dialog-title">
-              {auth.logoutDialogTitle || "Log out of RestoQR?"}
+              {ui.logoutDialogTitle || "Log out of your account?"}
             </h2>
             <p className="cart-confirmation-message" id="logout-dialog-message">
-              {auth.logoutDialogMessage || "Are you sure you want to log out of your account?"}
+              {ui.logoutDialogMessage || "Are you sure you want to log out of your account?"}
             </p>
           </div>
           <div className="cart-confirmation-actions">
@@ -231,7 +233,7 @@ export function AppDialogs() {
               type="button"
               onClick={() => setLogoutDialogOpen(false)}
             >
-              {auth.logoutCancelBtn || ui.cancel}
+              {ui.cancel || "Cancel"}
             </button>
             <button
               className="cart-confirmation-confirm"
@@ -244,7 +246,7 @@ export function AppDialogs() {
                 });
               }}
             >
-              {auth.logoutConfirmBtn || auth.logoutBtn || "Log out"}
+              {ui.logoutDialogConfirm || auth.logoutMenuLabel || "Log Out"}
             </button>
           </div>
         </div>
@@ -275,7 +277,7 @@ export function AppDialogs() {
               {auth.profileDeleteDialogMsg ||
                 "This will permanently delete your RestoQR account, saved favorites, and profile data. This action cannot be undone."}
             </p>
-            {deleteError && <p className="auth-feedback is-error">{deleteError}</p>}
+            <AnimatedFeedback message={deleteError} tone="error" />
           </div>
           <div className="cart-confirmation-actions">
             <button
@@ -295,7 +297,7 @@ export function AppDialogs() {
               disabled={deletingAccount}
               onClick={() => void handleConfirmDeleteAccount()}
             >
-              {deletingAccount ? auth.deletingBtn || "Deleting…" : auth.profileDeleteBtn || "Delete Account"}
+              {deletingAccount ? ui.commentDeletingAction || "Deleting…" : auth.profileDeleteBtn || "Delete Account"}
             </button>
           </div>
         </div>

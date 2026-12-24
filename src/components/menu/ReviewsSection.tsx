@@ -59,9 +59,12 @@ export function ReviewsSection({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editRating, setEditRating] = useState(5);
   const [editText, setEditText] = useState("");
+  const [editError, setEditError] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
   const [pendingDeleteComment, setPendingDeleteComment] = useState<RestaurantComment | null>(null);
   const [deletingComment, setDeletingComment] = useState(false);
+
+  const reviewerId = user?.id ?? null;
 
   useEffect(() => {
     setComments(initialComments);
@@ -69,6 +72,25 @@ export function ReviewsSection({
     setTotalPages(Math.max(1, Math.ceil(initialTotal / 20)));
     setCurrentPage(1);
   }, [initialComments, initialTotal, restaurantId]);
+
+  // Close 3-dot comment options menu on outside click or Escape
+  useEffect(() => {
+    if (!openMenuId) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (!(event.target instanceof Element) || !event.target.closest(".comment-options")) {
+        setOpenMenuId(null);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpenMenuId(null);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [openMenuId]);
 
   // Restore any saved review draft after logging in
   useEffect(() => {
@@ -87,7 +109,7 @@ export function ReviewsSection({
           restaurantId,
           page,
           pageSize: 20,
-          guestId: user?.isGuest ? user.id : null,
+          guestId: reviewerId,
           forceRefresh
         });
         setComments(res.items);
@@ -100,7 +122,7 @@ export function ReviewsSection({
         setLoadingPage(false);
       }
     },
-    [language, restaurantId, user]
+    [language, restaurantId, reviewerId]
   );
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -152,12 +174,17 @@ export function ReviewsSection({
   };
 
   const handleSaveEdit = async (commentId: string) => {
+    if (editRating < 1 || editRating > 5) {
+      setEditError(ui.reviewsValidationBody || "Please select a star rating.");
+      return;
+    }
     setSavingEdit(true);
+    setEditError("");
     try {
       await updateRestaurantComment({
         commentId,
         restaurantId,
-        guestId: user?.isGuest ? user.id : null,
+        guestId: reviewerId,
         rating: editRating,
         comment: editText
       });
@@ -165,6 +192,11 @@ export function ReviewsSection({
       await Promise.all([loadCommentsPage(currentPage, true), onRatingUpdated()]);
     } catch (err) {
       reportError(err, { feature: "menu-comments-update", restaurantId, language });
+      setEditError(
+        err instanceof RestoQRFetchError
+          ? err.userMessage
+          : ui.commentSubmitErrorGeneric || "Could not update your review right now."
+      );
     } finally {
       setSavingEdit(false);
     }
@@ -177,10 +209,11 @@ export function ReviewsSection({
       await deleteRestaurantComment({
         commentId: pendingDeleteComment.id,
         restaurantId,
-        guestId: user?.isGuest ? user.id : null
+        guestId: reviewerId
       });
       setPendingDeleteComment(null);
-      await Promise.all([loadCommentsPage(1, true), onRatingUpdated()]);
+      const nextPage = comments.length <= 1 && currentPage > 1 ? currentPage - 1 : currentPage;
+      await Promise.all([loadCommentsPage(nextPage, true), onRatingUpdated()]);
     } catch (err) {
       reportError(err, { feature: "menu-comments-delete", restaurantId, language });
     } finally {
@@ -208,10 +241,10 @@ export function ReviewsSection({
       <div className="menu-reviews-header">
         <div>
           <h2 className="menu-reviews-title" id="menu-reviews-title">
-            {ui.reviewsSectionTitle || "Ratings & Reviews"}
+            {ui.reviewsTitle || "Ratings & Reviews"}
           </h2>
           <p className="menu-reviews-subtitle" id="menu-reviews-subtitle">
-            {ui.reviewsSectionSubtitle || "See what diners are saying about this spot."}
+            {ui.reviewsSubtitle || "See what diners say and share your experience."}
           </p>
         </div>
         <div className="menu-reviews-summary" id="menu-reviews-summary">
@@ -291,7 +324,7 @@ export function ReviewsSection({
           )}
           <button className="menu-review-submit" id="menu-review-submit" type="submit" disabled={submitting}>
             <span className="material-symbols-outlined menu-review-submit-icon" aria-hidden="true">send</span>
-            <span>{submitting ? ui.reviewsSubmitting || "Posting…" : ui.reviewsSubmitLabel || "Post Review"}</span>
+            <span>{submitting ? ui.reviewsSubmitting || "Posting…" : ui.reviewsSubmit || "Post Review"}</span>
           </button>
         </div>
       </form>
@@ -319,7 +352,7 @@ export function ReviewsSection({
             </span>
             <h3 className="comments-empty-title">{ui.commentsEmptyTitle || "No reviews yet"}</h3>
             <p className="comments-empty-description">
-              {ui.commentsEmptyDescription || ui.reviewsEmpty || "Be the first to rate this restaurant!"}
+              {ui.commentsEmptyDescription || "Be the first to rate and review this restaurant."}
             </p>
           </div>
         )}
@@ -387,10 +420,11 @@ export function ReviewsSection({
                                   setEditingId(c.id);
                                   setEditRating(c.rating ?? 5);
                                   setEditText(c.comment || "");
+                                  setEditError("");
                                 }}
                               >
                                 <span className="material-symbols-outlined" aria-hidden="true">edit</span>
-                                <span>{ui.commentEditAction || ui.editReview || "Edit"}</span>
+                                <span>{ui.commentEditAction || "Edit"}</span>
                               </button>
                               <button
                                 type="button"
@@ -402,7 +436,7 @@ export function ReviewsSection({
                                 }}
                               >
                                 <span className="material-symbols-outlined" aria-hidden="true">delete</span>
-                                <span>{ui.commentDeleteAction || ui.deleteReview || "Delete"}</span>
+                                <span>{ui.commentDeleteAction || "Delete"}</span>
                               </button>
                             </div>
                           )}
@@ -440,6 +474,13 @@ export function ReviewsSection({
                         value={editText}
                         onChange={(e) => setEditText(e.target.value)}
                       />
+                      {editError && (
+                        <AnimatedFeedback
+                          message={editError}
+                          tone="error"
+                          className="menu-review-form-feedback comment-edit-feedback"
+                        />
+                      )}
                       <div className="comment-edit-actions">
                         <button
                           type="button"
@@ -454,7 +495,7 @@ export function ReviewsSection({
                           className="comment-edit-save"
                           disabled={savingEdit}
                         >
-                          {savingEdit ? ui.saving || "Saving…" : ui.commentSaveAction || ui.saveChanges || "Save"}
+                          {savingEdit ? ui.commentSavingAction || "Saving…" : ui.commentSaveAction || "Save Changes"}
                         </button>
                       </div>
                     </form>
@@ -518,7 +559,7 @@ export function ReviewsSection({
               disabled={deletingComment}
               onClick={() => void handleConfirmDelete()}
             >
-              {deletingComment ? ui.deleting || "Deleting…" : ui.deleteReviewConfirm || "Delete Review"}
+              {deletingComment ? ui.commentDeletingAction || "Deleting…" : ui.deleteCommentConfirm || "Delete Review"}
             </button>
           </div>
         </div>

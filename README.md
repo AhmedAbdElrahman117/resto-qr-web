@@ -45,7 +45,7 @@ RestoQR Web was audited and hardened against the **Top 20 Website Security Threa
 | :--- | :--- |
 | **🔑 Auth & Password Reset** | Single-use 64-hex `reset_token` (SHA-256 hashed, `10 min` TTL, atomic `consume_reset_token`, kept strictly in memory); CSPRNG 4-digit OTPs (`crypto.getRandomValues`) stored as salted SHA-256 hashes; atomic row-locked **5-attempt lockout** (`verify_otp_attempt`); `20s` cooldown + `5/hr` send cap; `8–72` char password enforcement across all 7 languages. |
 | **🗄️ Database, RLS & Privacy** | RLS enabled on **100% of `public` tables (17/17)**; revoked `get_user_by_email` from `anon`/`authenticated` (replaced with minimal `get_account_providers`); column-level `SELECT` on `public.comments` hiding `guest_id` and `user_phone` from public reads; `user_phone` scoped privately to comment authors & restaurant owners; server-side review rate limit (`5/hr`) and `CHECK` constraints. |
-| **🧩 Supply Chain & XSS** | Zero third-party JS CDNs (all runtime libraries installed & bundled via pinned npm packages); expression-free `lottie_light`; zero `dangerouslySetInnerHTML`/`eval` sinks; `getSafeHref` protocol allowlist; zero-inline blocking `/head-init.js` bootstrap; strict `Content-Security-Policy` in `next.config.ts`. |
+| **🧩 Supply Chain & XSS** | Zero third-party JS CDNs (all runtime libraries installed & bundled via pinned npm packages); expression-free `lottie_light`; zero `dangerouslySetInnerHTML`/`eval` sinks; `getSafeHref` protocol allowlist; zero-inline blocking `/head-init.js` TypeScript Route Handler; strict environment-aware `Content-Security-Policy` in `next.config.ts` (no `'unsafe-eval'` in production). |
 | **🌐 Headers & Image SSRF Lock** | `next.config.ts` enforces `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `COOP`, `CORP`, `Referrer-Policy`, and `Permissions-Policy`; `next/image` `remotePatterns` strictly allowlists `https://kmzvxuzparxejoiawtoy.supabase.co` only. |
 
 ---
@@ -54,11 +54,11 @@ RestoQR Web was audited and hardened against the **Top 20 Website Security Threa
 
 | Category | Technologies & Versions | Role in RestoQR |
 | :--- | :--- | :--- |
-| **Framework & Runtime** | **Next.js `16.5.3`** (App Router, Turbopack), **React `19.3.1`**, **Node.js `20.9+`** | Hybrid App Router architecture (16 routes), dynamic `/menu/[restaurantId]` & `/dish/[restaurantId]/[itemId]` deep-linking, and built-in Sharp image optimization. |
+| **Framework & Runtime** | **Next.js `16.5.3`** (App Router, Turbopack), **React `19.3.1`**, **Node.js `20.9+`** | Hybrid App Router architecture (17 routes including static `/head-init.js`), dynamic `/menu/[restaurantId]` & `/dish/[restaurantId]/[itemId]` deep-linking, and built-in Sharp image optimization. |
 | **Language & Quality Gates** | **TypeScript `7.1.2`** (`@typescript/native` Go compiler, side-by-side with `@typescript/typescript6` for `typescript-eslint`), **ESLint `9`** (native `eslint-config-next` flat config), **Knip `6.58`** | End-to-end strict type safety across Supabase RPC contracts, 7 locale bundles, and automated zero-dead-code enforcement (`npm run audit:deadcode`). |
 | **Styling & Design System** | **Tailwind CSS `4.3.5`** (`@tailwindcss/postcss`) + **CSS Custom Properties** (`src/app/globals.css`, `src/styles/design-system.css`) | `@theme inline` token binding for Light/Dark modes, dynamic per-restaurant menu theming, red discount ribbons, responsive breakpoints, and full RTL mirroring. |
 | **Backend & Database** | **Supabase JS SDK `2.120.0`**, **PostgreSQL** (RPCs, Indexes, RLS, Column-Level Grants), **Supabase Auth**, **Supabase Edge Functions** (Deno/TS) | Single-call menu bundling (`get_restaurant_details`), paginated search/sort, Email & Google OAuth, and hardened serverless OTP/password/account endpoints. |
-| **Motion & Loading** | **Anime.js `4.3.6`**, **Lottie Web `5.13.0`** (`lottie_light`) | Spring-eased UI transitions, heart pop physics, dialog animations, and lifecycle-safe SVG vector loading (`public/assets/restoqr_loading.json`). |
+| **Motion & Loading** | **Anime.js `4.3.6`**, **Lottie Web `5.13.0`** (`lottie_light`) | Global spring-hover physics (`AnimationBootstrap`), route/menu/auth entrances, cart stepper ticks, OTP pops, feedback shake (`AnimatedFeedback`), 5-slot sliding banner carousel, sliding navbar indicator, and lifecycle-safe SVG loading (`public/assets/restoqr_loading.json`). |
 | **Typography & Icons** | **`next/font/google`** (`Red Hat Text`, `Instrument Sans`, `Red Hat Mono`, `Cairo`) + **Material Symbols Outlined** | Build-time self-hosted Google Fonts (zero FOUT/CLS), tabular monospace pricing/OTP digits, crisp Arabic typography, and vector icons. |
 | **Images & Hosting** | **`next/image`** + **Sharp `^0.35.6`**, **`next.config.ts`** security headers | Automatic AVIF/WebP image optimization, SSRF-locked remote patterns, and production-ready deployment on **Vercel** or **Firebase App Hosting**. |
 
@@ -107,8 +107,9 @@ Click any section below to inspect how each subsystem is engineered under the ho
 - **Single-Round-Trip Menu Hydration**: Opening `/menu/[restaurantId]` calls `public.get_restaurant_details` to fetch restaurant metadata, `opens_at`/`closes_at`/`is_open_now`, `server_now`, custom `menu.theme`, categories, active banners, offers (with real original item sums), menu items, and owner-first reviews in one network hop.
 - **Direct Deep-Link Support**: Opening `/dish/[restaurantId]/[itemId]` directly via URL hydrates the restaurant bundle, locates the dish or offer across all categories, and applies the restaurant's custom theme automatically.
 - **Legacy Printed QR Bridge (`HashRedirectBridge`)**: Existing printed QR codes pointing to `#menu/<uuid>` or `#dish/<rid>/<iid>` transparently redirect to `/menu/<uuid>` and `/dish/<rid>/<iid>`.
-- **2-Tier TTL Cache (`src/lib/cache.ts`)**:
+- **2-Tier Zero-Flash TTL Cache (`src/lib/cache.ts`)**:
   - **L1 In-Memory `Map`** + **L2 `localStorage`** (with LRU quota eviction and 100% preserved legacy storage keys).
+  - **Zero-Flash Hydration & Scroll Restoration**: Cache hits on Home, Directory, Menu, and Dish Detail hydrate immediately without flashing shimmers, and returning from Dish Detail restores the exact category filter, sort, page, banner slide, and scroll position (`scrollY`).
   - **Smart Tiered TTLs**: `1m` items/offers, `10m` details/categories/banners/comments, `30m` Home featured restaurants, plus targeted invalidation on comment mutations.
 
 </details>
@@ -151,6 +152,8 @@ Click any section below to inspect how each subsystem is engineered under the ho
 
 - **Scoped Theme Injection (`ThemeProvider`)**: Parses Flutter `#AARRGGBB` / `#RRGGBB` colors, dynamically loads custom Google Fonts, and injects scoped CSS variables onto `<main data-menu-themed="true">` so Tailwind utilities (`bg-brand`, `text-brand-strong`, etc.) inherit the restaurant's identity automatically and reset cleanly on route leave.
 - **Semantic Invariants**: Favorite hearts remain crimson, rating stars remain golden, and diagonal red corner discount ribbons (`DiscountRibbon`) stay high-contrast regardless of custom restaurant themes.
+- **Global Motion Engine (`AnimationBootstrap` + `src/lib/animations.ts`)**: Full Anime.js v4 parity with spring hover/focus physics across 45+ interactive selectors (`html.has-anime`), staggered header/footer/route/menu/auth entrances, cart quantity ticks & swap transitions, OTP digit pops, heart pop physics, animated error/success feedback banners (`AnimatedFeedback`), persistent 5-slot sliding `BannerCarousel`, and a sliding active navbar underline (`.nav-active-indicator`) — all honoring `prefers-reduced-motion`.
+- **Centered Accessible Native Dialogs (`AppDialogs`)**: All 6 modals (clear cart, remove item, delete review, log out, delete account, and shared review/favorite login gate) render via native `<dialog>.showModal()` with explicit viewport centering (`dialog:modal { margin: auto; }`), backdrop blur, Escape/backdrop dismissal, and Anime.js entrance.
 - **Zero-FOUC Bootstrap (`src/app/head-init.js/route.ts`)**: Statically prerendered TypeScript Route Handler serving `/head-init.js`, reusing `SUPPORTED_LANGUAGES` and `STORAGE_KEYS` to apply Light/Dark theme and `lang`/`dir` before first paint with zero inline script execution.
 - **Lifecycle-Safe `LottieLoader`**: Uses `lottie_light` + `structuredClone`, calls `resize()` + `goToAndPlay(0, true)` when shown, `pause()` when hidden, and `destroy()` on unmount.
 
@@ -239,10 +242,10 @@ resto_qr_web/
     │   └── (auth)/             # login, signup, forgot-password, verify-code, reset-password,
     │                           # password-changed, account-created, complete-profile
     ├── components/
-    │   ├── layout/             # SiteHeader, SiteFooter, GlobalStateScreens, LottieLoader, HashRedirectBridge
+    │   ├── layout/             # SiteHeader, SiteFooter, AnimationBootstrap, GlobalStateScreens, LottieLoader, HashRedirectBridge
     │   ├── dialogs/            # Accessible BaseDialog + all global native <dialog> modals
-    │   ├── shared/             # RestaurantStatusBadge, FavoriteHeartButton, DiscountRibbon, QuantityControl, Pagination
-    │   ├── menu/               # BannerCarousel, DishCards (Grid & List), ReviewsSection
+    │   ├── shared/             # RestaurantStatusBadge, FavoriteHeartButton, DiscountRibbon, QuantityControl, Pagination, AnimatedFeedback
+    │   ├── menu/               # BannerCarousel (5-slot sliding), DishCards (Grid & List), ReviewsSection
     │   └── auth/               # PasswordInput
     ├── providers/              # AppProviders, I18nProvider, ThemeProvider, AppStateProvider, AuthProvider, CartProvider, FavoritesProvider
     ├── hooks/                  # useDebouncedValue

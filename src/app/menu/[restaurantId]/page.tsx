@@ -74,28 +74,47 @@ export default function MenuPage() {
   const itemsSeqRef = useRef(0);
   const trackedRestaurantRef = useRef<string | null>(null);
   const initialRestoredRef = useRef(false);
+  const pendingScrollYRef = useRef<number | null>(null);
   const itemsGridRef = useRef<HTMLDivElement | null>(null);
+
+  const reviewerId = user?.id ?? null;
+  const uiRef = useRef({
+    language,
+    filterOffers: ui.filterOffers || "Offers",
+    menuLoadErrorGeneric: ui.menuLoadErrorGeneric || "Could not load this restaurant menu."
+  });
+  useEffect(() => {
+    uiRef.current = {
+      language,
+      filterOffers: ui.filterOffers || "Offers",
+      menuLoadErrorGeneric: ui.menuLoadErrorGeneric || "Could not load this restaurant menu."
+    };
+  }, [language, ui.filterOffers, ui.menuLoadErrorGeneric]);
 
   // Load persisted Grid/List layout preference
   useEffect(() => {
     setViewMode(RestoQRLayoutPrefs.get());
   }, []);
 
-  // Load restaurant bundle (single RPC or instant cache fast-path)
+  // Load restaurant bundle (single RPC or instant zero-flash cache fast-path)
   const loadBundle = useCallback(
     async (forceRefresh = false) => {
       if (!restaurantId) {
         setBundleStatus("not_found");
         return;
       }
-      setBundleStatus("loading");
+
+      const cachedEntry = !forceRefresh ? RestoQRRestaurantCache.getRestaurant(restaurantId) : null;
+      if (!cachedEntry?.details) {
+        setBundleStatus("loading");
+      }
       setBundleError("");
 
       try {
         const data = await fetchRestaurantMenuBundle(restaurantId, {
           forceRefresh,
-          guestId: user?.isGuest ? user.id : null,
-          offersLabel: ui.filterOffers || "Offers"
+          guestId: reviewerId,
+          offersLabel: uiRef.current.filterOffers
         });
         if (!data) {
           clearMenuTheme();
@@ -121,6 +140,9 @@ export default function MenuPage() {
             setSearchInput(cached.ui.search || "");
             setCurrentPage(cached.ui.page || 1);
             setBannerIndex(cached.ui.bannerIndex || 0);
+            if (typeof cached.ui.scrollY === "number" && cached.ui.scrollY > 0) {
+              pendingScrollYRef.current = cached.ui.scrollY;
+            }
           }
         }
 
@@ -132,22 +154,34 @@ export default function MenuPage() {
           });
         }
       } catch (err) {
-        reportError(err, { feature: "menu-bundle", restaurantId, language });
+        reportError(err, { feature: "menu-bundle", restaurantId, language: uiRef.current.language });
         const msg =
           err instanceof RestoQRFetchError
             ? err.userMessage
-            : ui.menuLoadErrorGeneric || "Could not load this restaurant menu.";
+            : uiRef.current.menuLoadErrorGeneric;
         setBundleError(msg);
         setBundleStatus("error");
       }
     },
-    [applyMenuTheme, clearMenuTheme, language, restaurantId, ui.filterOffers, ui.menuLoadErrorGeneric, user]
+    [applyMenuTheme, clearMenuTheme, restaurantId, reviewerId]
   );
 
   useEffect(() => {
     initialRestoredRef.current = false;
     void loadBundle(false);
   }, [loadBundle]);
+
+  // Restore saved scroll position after returning from Dish Detail once items render
+  useEffect(() => {
+    if (bundleStatus !== "ready" || itemsStatus !== "ready") return;
+    if (pendingScrollYRef.current === null) return;
+    const targetY = pendingScrollYRef.current;
+    pendingScrollYRef.current = null;
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: targetY, left: 0, behavior: "instant" as ScrollBehavior });
+      RestoQRRestaurantCache.saveUiState(restaurantId, { scrollY: 0 });
+    });
+  }, [bundleStatus, itemsStatus, restaurantId]);
 
   // Document title sync
   useEffect(() => {
@@ -210,7 +244,16 @@ export default function MenuPage() {
 
     const controller = new AbortController();
     const seq = ++itemsSeqRef.current;
-    setItemsStatus("loading");
+    const trimmedSearch = debouncedSearch.trim().toLowerCase();
+    const sectionKey = offersOnly
+      ? `p=${currentPage}:s=20:sort=${sort}:dir=${order}:q=${trimmedSearch}`
+      : `p=${currentPage}:s=20:cat=${activeCategory}:sort=${sort}:dir=${order}:q=${trimmedSearch}`;
+    const hasCachedSection = Boolean(
+      RestoQRRestaurantCache.getSectionPage(restaurantId, offersOnly ? "offers" : "items", sectionKey)
+    );
+    if (!hasCachedSection) {
+      setItemsStatus("loading");
+    }
     setItemsError("");
 
     const promise = offersOnly
@@ -222,7 +265,7 @@ export default function MenuPage() {
           order,
           search: debouncedSearch,
           signal: controller.signal,
-          offersLabel: ui.filterOffers || "Offers"
+          offersLabel: uiRef.current.filterOffers
         })
       : fetchMenuItemsPage({
           restaurantId,
@@ -249,11 +292,11 @@ export default function MenuPage() {
           return;
         }
         if (seq !== itemsSeqRef.current) return;
-        reportError(err, { feature: "menu-items-page", restaurantId, language });
+        reportError(err, { feature: "menu-items-page", restaurantId, language: uiRef.current.language });
         setItemsError(
           err instanceof RestoQRFetchError
             ? err.userMessage
-            : ui.menuLoadErrorGeneric || "Could not load dishes."
+            : uiRef.current.menuLoadErrorGeneric
         );
         setItemsStatus("error");
       });
@@ -264,14 +307,11 @@ export default function MenuPage() {
     bundle,
     currentPage,
     debouncedSearch,
-    language,
     offersOnly,
     order,
     refreshFavoriteDishesFromData,
     restaurantId,
-    sort,
-    ui.filterOffers,
-    ui.menuLoadErrorGeneric
+    sort
   ]);
 
   // 4-Layer Live Expiry Scheduler (zero polling — single exact setTimeout + visibilitychange)
@@ -533,9 +573,9 @@ export default function MenuPage() {
 
   const { restaurant } = bundle;
   const sortLabelMap: Record<MenuSortBy, string> = {
-    name: ui.sortName || page.directory.sortOptions.name || "Name",
-    price: ui.sortPrice || "Price",
-    recent: ui.sortRecent || page.directory.sortOptions.recent || "Recently Added"
+    name: ui.menuSortName || page.directory.sortOptions.name || "Name",
+    price: ui.menuSortPrice || "Price",
+    recent: ui.menuSortRecent || page.directory.sortOptions.recent || "Recently Added"
   };
 
   return (
@@ -780,7 +820,7 @@ export default function MenuPage() {
                   <span className="material-symbols-outlined" aria-hidden="true">
                     {order === "asc" ? "arrow_upward" : "arrow_downward"}
                   </span>
-                  <span>{order === "asc" ? ui.sortAsc || "Asc" : ui.sortDesc || "Desc"}</span>
+                  <span>{order === "asc" ? ui.sortOrderAsc || "Asc" : ui.sortOrderDesc || "Desc"}</span>
                 </button>
               </div>
             </div>
@@ -855,8 +895,8 @@ export default function MenuPage() {
             onRatingUpdated={async () => {
               const refreshed = await fetchRestaurantMenuBundle(restaurantId, {
                 forceRefresh: true,
-                guestId: user?.isGuest ? user.id : null,
-                offersLabel: ui.filterOffers || "Offers"
+                guestId: reviewerId,
+                offersLabel: uiRef.current.filterOffers
               }).catch(() => null);
               if (refreshed) {
                 setBundle((prev) =>
@@ -882,7 +922,11 @@ export default function MenuPage() {
                 className="menu-map-frame"
                 id="menu-map-frame"
                 src={mapEmbedSrc}
-                title={typeof ui.mapTitle === "function" ? ui.mapTitle(restaurant.name) : `${restaurant.name} map`}
+                title={
+                  typeof ui.mapPreviewAria === "function"
+                    ? ui.mapPreviewAria(restaurant.address || restaurant.name)
+                    : `${restaurant.name} map`
+                }
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 allowFullScreen

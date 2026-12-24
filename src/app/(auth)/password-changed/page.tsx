@@ -34,7 +34,7 @@ export default function PasswordChangedPage() {
 
           <div className="auth-actions-stack">
             <Link className="auth-primary-btn" href={isProfile ? "/profile" : "/login"}>
-              {isProfile ? auth.backToProfile || "Back to Profile" : auth.backToLoginBtn || "Back to Login"}
+              {isProfile ? auth.profileMenuLabel || "Profile" : auth.backToLoginBtn || "Back to Login"}
             </Link>
             <Link className="auth-secondary-btn" href="/">
               {auth.backToHomeBtn || "Back to Home"}
