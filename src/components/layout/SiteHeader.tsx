@@ -10,7 +10,7 @@ import { useCart } from "@/providers/CartProvider";
 import { useFavorites } from "@/providers/FavoritesProvider";
 import { useAuth, isAuthPath } from "@/providers/AuthProvider";
 import { formatNumber } from "@/lib/formatters";
-import { runAnime } from "@/lib/animations";
+import { animateDropdownOpen, animateHover, animateThemeChange } from "@/lib/animations";
 import type { Locale } from "@/i18n/types";
 
 function SlidingNav({
@@ -34,29 +34,36 @@ function SlidingNav({
     const nav = navRef.current;
     const indicator = indicatorRef.current;
     if (!nav || !indicator) return;
+
     const activeLink = nav.querySelector('a[aria-current="page"]') as HTMLElement | null;
-    if (!activeLink || nav.offsetParent === null) {
-      indicator.classList.remove("is-visible");
+    const navRect = nav.getBoundingClientRect();
+    if (!activeLink || navRect.width <= 0) {
+      indicator.style.opacity = "0";
       return;
     }
-    const navRect = nav.getBoundingClientRect();
-    const linkRect = activeLink.getBoundingClientRect();
-    const x = linkRect.left - navRect.left;
-    const width = linkRect.width;
 
-    if (instant || !hasPositionedRef.current) {
-      indicator.style.transition = "none";
-      indicator.style.transform = `translate3d(${x}px, 0, 0)`;
+    const linkRect = activeLink.getBoundingClientRect();
+    if (linkRect.width <= 0) {
+      indicator.style.opacity = "0";
+      return;
+    }
+
+    const offsetX = Math.round((linkRect.left - navRect.left) * 100) / 100;
+    const width = Math.round(linkRect.width * 100) / 100;
+
+    if (instant || !hasPositionedRef.current || indicator.style.opacity === "0" || !indicator.style.width) {
+      indicator.classList.add("is-instant");
       indicator.style.width = `${width}px`;
-      indicator.classList.add("is-visible");
+      indicator.style.transform = `translate3d(${offsetX}px, 0, 0)`;
+      indicator.style.opacity = "1";
+      void indicator.offsetWidth;
+      indicator.classList.remove("is-instant");
       hasPositionedRef.current = true;
-      requestAnimationFrame(() => {
-        if (indicatorRef.current) indicatorRef.current.style.transition = "";
-      });
     } else {
-      indicator.style.transform = `translate3d(${x}px, 0, 0)`;
+      indicator.classList.remove("is-instant");
       indicator.style.width = `${width}px`;
-      indicator.classList.add("is-visible");
+      indicator.style.transform = `translate3d(${offsetX}px, 0, 0)`;
+      indicator.style.opacity = "1";
     }
   }, []);
 
@@ -67,11 +74,12 @@ function SlidingNav({
   useEffect(() => {
     const onResize = () => syncIndicator(true);
     window.addEventListener("resize", onResize);
+    void document.fonts?.ready?.then(() => syncIndicator(true));
     return () => window.removeEventListener("resize", onResize);
   }, [syncIndicator]);
 
   return (
-    <nav ref={navRef} className={className} id={id} aria-label={ariaLabel}>
+    <nav ref={navRef} className={`${className} has-nav-indicator`} id={id} aria-label={ariaLabel}>
       {links.map((link) => (
         <Link
           key={link.id}
@@ -81,7 +89,7 @@ function SlidingNav({
           {link.label}
         </Link>
       ))}
-      <span ref={indicatorRef} className="nav-active-indicator" aria-hidden="true" />
+      <span ref={indicatorRef} className="nav-active-indicator is-instant" aria-hidden="true" />
     </nav>
   );
 }
@@ -98,7 +106,10 @@ export function SiteHeader() {
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [authMenuOpen, setAuthMenuOpen] = useState(false);
   const langWrapRef = useRef<HTMLDivElement | null>(null);
+  const langMenuRef = useRef<HTMLDivElement | null>(null);
   const authWrapRef = useRef<HTMLDivElement | null>(null);
+  const authBtnRef = useRef<HTMLButtonElement | null>(null);
+  const authMenuRef = useRef<HTMLDivElement | null>(null);
   const themeBtnRef = useRef<HTMLButtonElement | null>(null);
 
   const isCart = pathname === "/cart";
@@ -159,14 +170,26 @@ export function SiteHeader() {
     await setLanguage(code, { persist: true });
   };
 
+  useEffect(() => {
+    animateHover(langWrapRef.current, langMenuOpen);
+    if (langMenuOpen) {
+      animateDropdownOpen(langMenuRef.current);
+    }
+  }, [langMenuOpen]);
+
+  useEffect(() => {
+    animateHover(authBtnRef.current, authMenuOpen);
+    if (authMenuOpen) {
+      animateDropdownOpen(authMenuRef.current);
+    }
+  }, [authMenuOpen]);
+
   const handleThemeToggle = () => {
     toggleTheme();
     const icon = themeBtnRef.current?.querySelector(
       theme === "light" ? ".theme-icon-sun" : ".theme-icon-moon"
     );
-    if (icon) {
-      runAnime(icon, { rotate: [-20, 0], scale: [0.9, 1], duration: 260, ease: "out(3)" });
-    }
+    animateThemeChange(icon || null);
   };
 
   const isAuthenticated = Boolean(user && !user.isGuest);
@@ -230,6 +253,7 @@ export function SiteHeader() {
               <span className="language-code" id="language-code">{meta.shortLabel}</span>
             </button>
             <div
+              ref={langMenuRef}
               className="header-auth-menu language-dropdown-menu"
               id="language-dropdown-menu"
               role="menu"
@@ -300,6 +324,7 @@ export function SiteHeader() {
 
           <div ref={authWrapRef} className="header-auth-wrap" id="header-auth-wrap">
             <button
+              ref={authBtnRef}
               className={authBtnClass}
               id="header-auth-btn"
               type="button"
@@ -324,6 +349,7 @@ export function SiteHeader() {
             </button>
 
             <div
+              ref={authMenuRef}
               className="header-auth-menu"
               id="header-auth-menu"
               role="menu"

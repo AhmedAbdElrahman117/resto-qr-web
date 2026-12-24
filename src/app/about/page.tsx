@@ -61,10 +61,10 @@ export default function AboutPage() {
               const feat = page.about.features[id];
               if (!feat) return null;
               return (
-                <article key={id} className="about-feature-card">
-                  <div className="about-feature-icon" aria-hidden="true">
+                <article key={id} className="about-feature-card" data-feature-id={id}>
+                  <span className="about-feature-icon" aria-hidden="true">
                     <span className="material-symbols-outlined">{icon}</span>
-                  </div>
+                  </span>
                   <h3>{feat.title}</h3>
                   <p>{feat.description}</p>
                 </article>
@@ -103,9 +103,7 @@ export default function AboutPage() {
                     className="about-language-pill"
                     onClick={() => void setLanguage(code, { persist: true })}
                   >
-                    <span className="about-language-pill-code">{langMeta.shortLabel}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{langMeta.nativeName}</span>
+                    {`${langMeta.shortLabel} • ${langMeta.nativeName}`}
                   </button>
                 );
               })}
@@ -126,18 +124,21 @@ export default function AboutPage() {
                 <a
                   key={contact.id}
                   className="contact-card"
+                  data-contact-id={contact.id}
                   href={safeHref}
                   target={contact.external ? "_blank" : undefined}
                   rel={contact.external ? "noopener noreferrer" : undefined}
                 >
-                  <div className="contact-icon" aria-hidden="true">
+                  <span className="contact-icon" aria-hidden="true">
                     <span className="material-symbols-outlined">{contact.icon}</span>
+                  </span>
+                  <div className="contact-card-copy">
+                    <h3>{tr?.title || contact.id}</h3>
+                    <p className="contact-value">{contact.value}</p>
                   </div>
-                  <h3>{tr?.title || contact.id}</h3>
-                  <p className="contact-value">{contact.value}</p>
                   <span className="contact-action">
-                    <span>{tr?.actionLabel || "Open"}</span>
-                    <span className="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                    <span className="contact-action-label">{tr?.actionLabel || "Open"}</span>
+                    <span className="material-symbols-outlined" aria-hidden="true">arrow_outward</span>
                   </span>
                 </a>
               );

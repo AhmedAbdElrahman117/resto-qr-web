@@ -66,7 +66,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   background: var(--page);
   color: var(--ink);
-  font-family: "Instrument Sans", "Cairo", sans-serif;
+  font-family: var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   transition: background-color 220ms cubic-bezier(0.2, 0, 0, 1), color 220ms ease-out;
 }
 
@@ -153,7 +153,7 @@ input,
 
 .global-state-title {
   margin: 0;
-  font: 700 28px/36px "Red Hat Text", sans-serif;
+  font: 700 28px/36px var(--font-red-hat-text), "Red Hat Text", sans-serif;
   letter-spacing: -0.35px;
 }
 
@@ -281,7 +281,7 @@ button {
 }
 
 .brand-name {
-  font: 600 16px/20px "Red Hat Text", sans-serif;
+  font: 600 16px/20px var(--font-red-hat-text), "Red Hat Text", sans-serif;
 }
 
 .brand-tagline {
@@ -422,7 +422,7 @@ button {
 }
 
 .language-code {
-  font: 600 12px/1 "Red Hat Mono", monospace;
+  font: 600 12px/1 var(--font-red-hat-mono), "Red Hat Mono", monospace;
   letter-spacing: 0.3px;
   color: var(--ink);
   pointer-events: none;
@@ -439,7 +439,7 @@ button {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font: 600 14px/1 "Instrument Sans", "Cairo", sans-serif;
+  font: 600 14px/1 var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 120ms ease-out, border-color 120ms ease-out;
@@ -542,7 +542,7 @@ button {
   color: var(--control-text);
   display: inline-grid;
   place-items: center;
-  font: 500 12px/1 "Red Hat Mono", monospace;
+  font: 500 12px/1 var(--font-red-hat-mono), "Red Hat Mono", monospace;
 }
 
 .cart-route .cart-link {
@@ -582,7 +582,7 @@ button {
 
 .hero-title {
   margin: 0;
-  font: 700 48px/1.17 "Red Hat Text", sans-serif;
+  font: 700 48px/1.17 var(--font-red-hat-text), "Red Hat Text", sans-serif;
   letter-spacing: -0.75px;
 }
 
@@ -709,7 +709,8 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
     0 8px 20px rgb(0 0 0 / 28%);
 }
 
-.stat-icon {
+.stat-icon,
+.stat-icon.material-symbols-outlined {
   width: 48px;
   height: 48px;
   flex: 0 0 auto;
@@ -722,9 +723,21 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
   font-variation-settings: "FILL" 1, "wght" 700;
 }
 
+.stat-icon .material-symbols-outlined {
+  font-size: inherit;
+  line-height: 1;
+  font-variation-settings: "FILL" 1, "wght" 700;
+}
+
+.stat-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .stat-value {
   margin: 0;
-  font: 700 28px/1.15 "Red Hat Text", sans-serif;
+  font: 700 28px/1.15 var(--font-red-hat-text), "Red Hat Text", sans-serif;
   letter-spacing: -0.5px;
 }
 
@@ -732,6 +745,7 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
   margin: 2px 0 0;
   color: var(--muted);
   font-size: 12px;
+  font-weight: 600;
   line-height: 16px;
 }
 
@@ -761,7 +775,7 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
 
 .directory-title {
   margin: 0;
-  font: 700 36px/44px "Red Hat Text", sans-serif;
+  font: 700 36px/44px var(--font-red-hat-text), "Red Hat Text", sans-serif;
   letter-spacing: -0.5px;
 }
 
@@ -821,7 +835,7 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
   outline: 0;
   background: transparent;
   color: var(--ink);
-  font: 400 14px/20px "Instrument Sans", sans-serif;
+  font: 400 14px/20px var(--font-instrument-sans), "Instrument Sans", sans-serif;
 }
 
 .directory-search input::placeholder {
@@ -924,7 +938,7 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
 .directory-restaurant-name {
   overflow: hidden;
   margin: 0;
-  font: 600 16px/22px "Red Hat Text", sans-serif;
+  font: 600 16px/22px var(--font-red-hat-text), "Red Hat Text", sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -949,7 +963,7 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
   gap: 4px;
   flex: 0 0 auto;
   color: var(--control-text);
-  font: 500 12px/16px "Red Hat Mono", monospace;
+  font: 500 12px/16px var(--font-red-hat-mono), "Red Hat Mono", monospace;
 }
 
 .directory-rating .material-symbols-outlined {
@@ -1009,7 +1023,7 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
 
 .empty-state-title {
   margin: 0;
-  font: 700 24px/30px "Red Hat Text", sans-serif;
+  font: 700 24px/30px var(--font-red-hat-text), "Red Hat Text", sans-serif;
   letter-spacing: -0.25px;
 }
 
@@ -1073,7 +1087,7 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
 
 .menu-restaurant-title {
   margin: 0;
-  font: 700 24px/30px "Red Hat Text", sans-serif;
+  font: 700 24px/30px var(--font-red-hat-text), "Red Hat Text", sans-serif;
   letter-spacing: -0.35px;
 }
 
@@ -1102,7 +1116,7 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
 
 .menu-restaurant-rating {
   color: var(--ink);
-  font-family: "Red Hat Mono", monospace;
+  font-family: var(--font-red-hat-mono), "Red Hat Mono", monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1274,13 +1288,13 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
 .menu-card-title {
   min-width: 0;
   margin: 0;
-  font: 600 15px/21px "Red Hat Text", sans-serif;
+  font: 600 15px/21px var(--font-red-hat-text), "Red Hat Text", sans-serif;
 }
 
 .menu-card-price {
   color: var(--brand-strong);
   flex: 0 0 auto;
-  font: 600 14px/20px "Red Hat Mono", monospace;
+  font: 600 14px/20px var(--font-red-hat-mono), "Red Hat Mono", monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1363,7 +1377,7 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
   display: inline-block;
   color: var(--ink);
   text-align: center;
-  font: 600 13px/1 "Red Hat Mono", monospace;
+  font: 600 13px/1 var(--font-red-hat-mono), "Red Hat Mono", monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1453,7 +1467,7 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
 .menu-empty-state h3,
 .menu-unavailable h1 {
   margin: 0;
-  font: 700 22px/30px "Red Hat Text", sans-serif;
+  font: 700 22px/30px var(--font-red-hat-text), "Red Hat Text", sans-serif;
 }
 
 .menu-empty-state p,
@@ -1510,7 +1524,7 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
 
 .menu-location-copy h2 {
   margin: 0;
-  font: 700 20px/28px "Red Hat Text", sans-serif;
+  font: 700 20px/28px var(--font-red-hat-text), "Red Hat Text", sans-serif;
 }
 
 .menu-location-address {
@@ -1528,7 +1542,8 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
   font-size: 17px;
 }
 
-.menu-directions {
+.menu-directions,
+:root .menu-directions {
   min-height: 42px;
   padding: 0 16px;
   border-radius: 10px;
@@ -1540,10 +1555,23 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
   gap: 7px;
   font-size: 13px;
   font-weight: 600;
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms ease-out,
+    filter 160ms ease-out,
+    background-color 160ms ease-out;
 }
 
-.menu-directions:hover {
-  background: var(--control-primary-hover);
+:root .menu-directions:hover {
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--brand) 48%, transparent),
+    0 6px 18px color-mix(in srgb, var(--brand) 38%, transparent);
+}
+
+:root .menu-directions:active {
+  transform: translateY(0);
 }
 
 .menu-directions .material-symbols-outlined {
@@ -1656,7 +1684,7 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
   flex-wrap: wrap;
   gap: 8px;
   color: var(--muted);
-  font: 500 12px/16px "Red Hat Mono", monospace;
+  font: 500 12px/16px var(--font-red-hat-mono), "Red Hat Mono", monospace;
 }
 
 .food-detail-category {
@@ -1668,7 +1696,7 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
   color: var(--control-text);
   display: inline-flex;
   align-items: center;
-  font: 600 11px/16px "Instrument Sans", sans-serif;
+  font: 600 11px/16px var(--font-instrument-sans), "Instrument Sans", sans-serif;
 }
 
 .food-detail-title-row {
@@ -1682,14 +1710,14 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
 .food-detail-title {
   min-width: 0;
   margin: 0;
-  font: 700 28px/36px "Red Hat Text", sans-serif;
+  font: 700 28px/36px var(--font-red-hat-text), "Red Hat Text", sans-serif;
   letter-spacing: -0.35px;
 }
 
 .food-detail-price {
   color: var(--brand-strong);
   flex: 0 0 auto;
-  font: 600 20px/28px "Red Hat Mono", monospace;
+  font: 600 20px/28px var(--font-red-hat-mono), "Red Hat Mono", monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1709,7 +1737,7 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
 
 .food-detail-ingredients h2 {
   margin: 0 0 8px;
-  font: 600 14px/20px "Red Hat Text", sans-serif;
+  font: 600 14px/20px var(--font-red-hat-text), "Red Hat Text", sans-serif;
 }
 
 .food-detail-ingredient-list {
@@ -1817,7 +1845,7 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
   display: inline-block;
   color: var(--ink);
   text-align: center;
-  font: 600 15px/1 "Red Hat Mono", monospace;
+  font: 600 15px/1 var(--font-red-hat-mono), "Red Hat Mono", monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1941,7 +1969,7 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
 
 .about-title {
   margin: 0;
-  font: 700 48px/56px "Red Hat Text", sans-serif;
+  font: 700 48px/56px var(--font-red-hat-text), "Red Hat Text", sans-serif;
   letter-spacing: -0.75px;
 }
 
@@ -1965,7 +1993,7 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
   border-radius: 9999px;
   background: var(--brand-tint);
   color: #00344d;
-  font: 600 12px/16px "Instrument Sans", "Cairo", sans-serif;
+  font: 600 12px/16px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   letter-spacing: 0.2px;
 }
 
@@ -2037,7 +2065,7 @@ html[data-theme="dark"] .stat-card:not(.stat-card-shimmer):hover {
 
 .about-section-heading h2 {
   margin: 0;
-  font: 700 36px/44px "Red Hat Text", "Cairo", sans-serif;
+  font: 700 36px/44px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
   letter-spacing: -0.5px;
 }
 
@@ -2088,7 +2116,7 @@ html[data-theme="dark"] .contact-card:hover {
 
 .about-languages-title {
   margin: 0;
-  font: 600 16px/24px "Red Hat Text", "Cairo", sans-serif;
+  font: 600 16px/24px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
   color: var(--ink);
 }
 
@@ -2112,7 +2140,7 @@ html[data-theme="dark"] .contact-card:hover {
   border-radius: 9999px;
   background: var(--brand-tint);
   color: #00344d;
-  font: 600 12px/16px "Instrument Sans", "Cairo", sans-serif;
+  font: 600 12px/16px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   letter-spacing: 0.2px;
   user-select: none;
   cursor: default;
@@ -2132,20 +2160,22 @@ html[data-theme="dark"] .contact-card:hover {
   gap: 8px;
 }
 
-.about-language-pill {
+.about-language-pill,
+:root button.about-language-pill {
   padding: 6px 16px;
   border: 1px solid transparent;
   border-radius: 9999px;
   background: var(--brand-tint);
   color: #00344d;
-  font: 600 12px/16px "Instrument Sans", "Cairo", sans-serif;
+  font: 600 12px/16px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   letter-spacing: 0.2px;
   user-select: none;
-  cursor: default;
+  cursor: pointer;
   transition: border-color 160ms ease-out, background-color 160ms ease-out, box-shadow 180ms ease-out, transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-:root[data-theme="dark"] .about-language-pill {
+:root[data-theme="dark"] .about-language-pill,
+:root[data-theme="dark"] button.about-language-pill {
   color: #bae6fd;
 }
 
@@ -2207,7 +2237,7 @@ html[data-theme="dark"] .contact-card:hover {
 .about-feature-card h3,
 .contact-card h3 {
   margin: 8px 0 0;
-  font: 600 16px/22px "Red Hat Text", sans-serif;
+  font: 600 16px/22px var(--font-red-hat-text), "Red Hat Text", sans-serif;
 }
 
 .about-feature-card p {
@@ -2299,7 +2329,7 @@ html[data-theme="dark"] .contact-card:hover {
 
 .cart-title {
   margin: 0;
-  font: 700 36px/44px "Red Hat Text", sans-serif;
+  font: 700 36px/44px var(--font-red-hat-text), "Red Hat Text", sans-serif;
   letter-spacing: -0.5px;
 }
 
@@ -2357,7 +2387,7 @@ html[data-theme="dark"] .contact-card:hover {
 
 .cart-item-name {
   margin: 0;
-  font: 600 16px/22px "Red Hat Text", sans-serif;
+  font: 600 16px/22px var(--font-red-hat-text), "Red Hat Text", sans-serif;
 }
 
 .cart-item-category {
@@ -2417,7 +2447,7 @@ html[data-theme="dark"] .contact-card:hover {
 .cart-quantity-value {
   color: var(--ink);
   text-align: center;
-  font: 500 14px/20px "Red Hat Mono", monospace;
+  font: 500 14px/20px var(--font-red-hat-mono), "Red Hat Mono", monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2432,7 +2462,7 @@ html[data-theme="dark"] .contact-card:hover {
   color: var(--brand-strong);
   text-align: end;
   white-space: nowrap;
-  font: 500 16px/20px "Red Hat Mono", monospace;
+  font: 500 16px/20px var(--font-red-hat-mono), "Red Hat Mono", monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2474,7 +2504,7 @@ html[data-theme="dark"] .contact-card:hover {
 
 .cart-summary-title {
   margin: 0;
-  font: 700 24px/30px "Red Hat Text", sans-serif;
+  font: 700 24px/30px var(--font-red-hat-text), "Red Hat Text", sans-serif;
   letter-spacing: -0.25px;
 }
 
@@ -2505,7 +2535,7 @@ html[data-theme="dark"] .contact-card:hover {
   color: var(--ink);
   text-align: end;
   white-space: nowrap;
-  font: 500 14px/20px "Red Hat Mono", monospace;
+  font: 500 14px/20px var(--font-red-hat-mono), "Red Hat Mono", monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2515,13 +2545,13 @@ html[data-theme="dark"] .contact-card:hover {
 }
 
 .cart-total-label {
-  font: 600 16px/22px "Red Hat Text", sans-serif;
+  font: 600 16px/22px var(--font-red-hat-text), "Red Hat Text", sans-serif;
 }
 
 .cart-total-value {
   color: var(--brand-strong);
   white-space: nowrap;
-  font: 600 24px/30px "Red Hat Mono", monospace;
+  font: 600 24px/30px var(--font-red-hat-mono), "Red Hat Mono", monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2588,7 +2618,7 @@ html[data-theme="dark"] .contact-card:hover {
 
 .cart-empty-title {
   margin: 0;
-  font: 700 24px/30px "Red Hat Text", sans-serif;
+  font: 700 24px/30px var(--font-red-hat-text), "Red Hat Text", sans-serif;
   letter-spacing: -0.25px;
 }
 
@@ -2626,7 +2656,7 @@ html[data-theme="dark"] .contact-card:hover {
 
 .section-title {
   margin: 0;
-  font: 700 36px/44px "Red Hat Text", "Cairo", sans-serif;
+  font: 700 36px/44px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
   letter-spacing: -0.5px;
 }
 
@@ -2698,7 +2728,7 @@ html[data-theme="dark"] .contact-card:hover {
 .restaurant-name {
   min-width: 0;
   overflow: hidden;
-  font: 600 16px/22px "Red Hat Text", "Cairo", sans-serif;
+  font: 600 16px/22px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2713,7 +2743,7 @@ html[data-theme="dark"] .contact-card:hover {
   gap: 4px;
   flex: 0 0 auto;
   color: var(--control-text);
-  font: 500 12px/16px "Red Hat Mono", monospace;
+  font: 500 12px/16px var(--font-red-hat-mono), "Red Hat Mono", monospace;
 }
 
 .rating .material-symbols-outlined {
@@ -3585,7 +3615,7 @@ html[data-theme="dark"] .contact-card:hover {
     margin: 0;
     overflow: visible;
     clip: auto;
-    font: 700 20px/26px "Red Hat Text", sans-serif;
+    font: 700 20px/26px var(--font-red-hat-text), "Red Hat Text", sans-serif;
     letter-spacing: -0.2px;
     white-space: normal;
     grid-area: title;
@@ -4280,9 +4310,15 @@ html[data-theme="dark"] .contact-card:hover {
 }
 
 #menu-page .menu-card {
-  min-height: 411px;
-  padding: 16px;
+  min-height: 360px;
+  padding: 10px;
   border-radius: 16px;
+}
+
+#menu-page .menu-card-media {
+  width: 100%;
+  margin: 0;
+  border-radius: 10px;
 }
 
 #menu-page .menu-card-image {
@@ -4290,11 +4326,11 @@ html[data-theme="dark"] .contact-card:hover {
   height: auto;
   aspect-ratio: 1.78 / 1;
   margin: 0;
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
 #menu-page .menu-card-content {
-  padding: 16px 0 0;
+  padding: 10px 2px 2px;
 }
 
 #menu-page .menu-card-title {
@@ -4303,8 +4339,8 @@ html[data-theme="dark"] .contact-card:hover {
 }
 
 #menu-page .menu-card-description {
-  min-height: 60px;
-  margin: 10px 0 16px;
+  min-height: 52px;
+  margin: 6px 0 10px;
   font-size: 13px;
   line-height: 20px;
   -webkit-line-clamp: 3;
@@ -4472,8 +4508,8 @@ html[data-theme="dark"] .contact-card:hover {
   }
 
   #menu-page .menu-card {
-    min-height: 377px;
-    padding: 16px;
+    min-height: 336px;
+    padding: 10px;
     border-radius: 16px;
   }
 
@@ -4482,7 +4518,7 @@ html[data-theme="dark"] .contact-card:hover {
   }
 
   #menu-page .menu-card-content {
-    padding-top: 8px;
+    padding: 8px 2px 2px;
   }
 
   #menu-page .menu-card-title {
@@ -4582,7 +4618,7 @@ html[data-theme="dark"] .contact-card:hover {
 
 .cart-confirmation-title {
   margin: 0 0 4px;
-  font: 700 22px/28px "Red Hat Text", sans-serif;
+  font: 700 22px/28px var(--font-red-hat-text), "Red Hat Text", sans-serif;
 }
 
 .cart-confirmation-message {
@@ -4730,7 +4766,7 @@ html[data-theme="dark"] .contact-card:hover {
 
 .restaurants-feedback-title {
   margin: 0;
-  font: 700 18px/24px "Red Hat Text", "Cairo", sans-serif;
+  font: 700 18px/24px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
   color: var(--ink);
 }
 
@@ -4863,7 +4899,7 @@ html[data-theme="dark"] .contact-card:hover {
 
 .directory-pagination-number {
   padding: 0 10px;
-  font-family: "Red Hat Mono", monospace;
+  font-family: var(--font-red-hat-mono), "Red Hat Mono", monospace;
 }
 
 .directory-pagination-btn:hover:not(:disabled) {
@@ -4966,7 +5002,7 @@ html[data-theme="dark"] .contact-card:hover {
 .menu-card-old-price {
   color: var(--subtle);
   text-decoration: line-through;
-  font: 500 12px/18px "Red Hat Mono", monospace;
+  font: 500 12px/18px var(--font-red-hat-mono), "Red Hat Mono", monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -4974,7 +5010,7 @@ html[data-theme="dark"] .contact-card:hover {
   margin-inline-end: 8px;
   color: var(--subtle);
   text-decoration: line-through;
-  font: 500 16px/24px "Red Hat Mono", monospace;
+  font: 500 16px/24px var(--font-red-hat-mono), "Red Hat Mono", monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -5010,7 +5046,7 @@ html[data-theme="dark"] .contact-card:hover {
 }
 
 .menu-banner-error-copy strong {
-  font: 700 15px/20px "Red Hat Text", "Cairo", sans-serif;
+  font: 700 15px/20px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
   color: var(--ink);
 }
 
@@ -5036,7 +5072,7 @@ html[data-theme="dark"] .contact-card:hover {
   border-radius: 9999px;
   background: var(--surface);
   color: var(--ink);
-  font: 600 13px/18px "Instrument Sans", "Cairo", sans-serif;
+  font: 600 13px/18px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   cursor: pointer;
   white-space: nowrap;
   flex: 0 0 auto;
@@ -5139,7 +5175,7 @@ html[data-theme="dark"] .contact-card:hover {
 
 .menu-reviews-title {
   margin: 0;
-  font: 700 24px/30px "Red Hat Text", "Cairo", sans-serif;
+  font: 700 24px/30px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
   color: var(--ink);
 }
 
@@ -5161,7 +5197,7 @@ html[data-theme="dark"] .contact-card:hover {
 }
 
 .menu-reviews-avg {
-  font: 700 28px/32px "Red Hat Mono", monospace;
+  font: 700 28px/32px var(--font-red-hat-mono), "Red Hat Mono", monospace;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -5197,7 +5233,7 @@ html[data-theme="dark"] .contact-card:hover {
 
 .menu-review-form-title {
   margin: 0;
-  font: 700 17px/22px "Red Hat Text", "Cairo", sans-serif;
+  font: 700 17px/22px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
   color: var(--ink);
 }
 
@@ -5223,7 +5259,7 @@ html[data-theme="dark"] .contact-card:hover {
   border-radius: 12px;
   background: var(--surface-raised);
   color: var(--ink);
-  font: 400 14px/20px "Instrument Sans", "Cairo", sans-serif;
+  font: 400 14px/20px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   resize: vertical;
   transition: border-color 160ms ease-out, background-color 160ms ease-out, box-shadow 180ms ease-out;
 }
@@ -5336,7 +5372,7 @@ html[data-theme="dark"] .contact-card:hover {
   border-radius: 12px;
   background: var(--control-primary);
   color: var(--control-text);
-  font: 600 14px/20px "Instrument Sans", "Cairo", sans-serif;
+  font: 600 14px/20px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   cursor: pointer;
   transition:
     transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -5396,7 +5432,7 @@ html[data-theme="dark"] .contact-card:hover {
   background: var(--brand-tint);
   color: var(--brand-strong);
   border: 1px solid var(--outline);
-  font: 700 15px/1 "Red Hat Text", "Cairo", sans-serif;
+  font: 700 15px/1 var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
   letter-spacing: 0.02em;
   user-select: none;
 }
@@ -5426,7 +5462,7 @@ html[data-theme="dark"] .contact-card:hover {
 
 .comment-author {
   margin: 0;
-  font: 700 15px/20px "Red Hat Text", "Cairo", sans-serif;
+  font: 700 15px/20px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
   color: var(--ink);
   overflow-wrap: anywhere;
 }
@@ -5457,7 +5493,7 @@ html[data-theme="dark"] .contact-card:hover {
 
 .comment-rating-value {
   margin-inline-start: 4px;
-  font: 600 12px/16px "Red Hat Mono", monospace;
+  font: 600 12px/16px var(--font-red-hat-mono), "Red Hat Mono", monospace;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -5514,7 +5550,7 @@ html[data-theme="dark"] .contact-card:hover {
 
 .comments-empty-title {
   margin: 0;
-  font: 700 16px/22px "Red Hat Text", "Cairo", sans-serif;
+  font: 700 16px/22px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
   color: var(--ink);
 }
 
@@ -5647,7 +5683,7 @@ html[data-theme="dark"] .contact-card:hover {
   border-radius: 8px;
   background: transparent;
   color: var(--ink);
-  font: 500 13px/18px "Instrument Sans", "Cairo", sans-serif;
+  font: 500 13px/18px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -5689,7 +5725,7 @@ html[data-theme="dark"] .contact-card:hover {
   border-radius: 12px;
   background: var(--surface-raised);
   color: var(--ink);
-  font: 400 14px/20px "Instrument Sans", "Cairo", sans-serif;
+  font: 400 14px/20px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   resize: vertical;
 }
 
@@ -5715,7 +5751,7 @@ html[data-theme="dark"] .contact-card:hover {
   border-radius: 10px;
   background: var(--surface);
   color: var(--ink);
-  font: 600 13px/18px "Instrument Sans", "Cairo", sans-serif;
+  font: 600 13px/18px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   cursor: pointer;
 }
 
@@ -5730,7 +5766,7 @@ html[data-theme="dark"] .contact-card:hover {
   border-radius: 10px;
   background: var(--control-primary);
   color: var(--control-text);
-  font: 600 13px/18px "Instrument Sans", "Cairo", sans-serif;
+  font: 600 13px/18px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   cursor: pointer;
 }
 
@@ -5905,19 +5941,19 @@ html[data-theme="dark"] .contact-card:hover {
 
 .menu-list-card {
   min-width: 0;
-  min-height: 136px;
-  padding: 14px 16px 14px 14px;
+  min-height: 124px;
+  padding: 10px 12px 10px 10px;
   border: 1px solid var(--outline);
   border-radius: 16px;
   background: var(--surface);
   display: grid;
   grid-template-columns: 146px minmax(0, 1fr) 168px;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
 }
 
 [dir="rtl"] .menu-list-card {
-  padding: 14px 14px 14px 16px;
+  padding: 10px 10px 10px 12px;
 }
 
 .menu-list-card:hover {
@@ -5954,7 +5990,7 @@ html[data-theme="dark"] .contact-card:hover {
   margin: 0;
   min-width: 0;
   color: var(--ink);
-  font: 700 17px/24px "Red Hat Text", "Cairo", sans-serif;
+  font: 700 17px/24px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
   letter-spacing: -0.01em;
 }
 
@@ -5969,14 +6005,14 @@ html[data-theme="dark"] .contact-card:hover {
 .menu-list-card-old-price {
   color: var(--subtle);
   text-decoration: line-through;
-  font: 500 13px/20px "Red Hat Mono", monospace;
+  font: 500 13px/20px var(--font-red-hat-mono), "Red Hat Mono", monospace;
   font-variant-numeric: tabular-nums;
 }
 
 .menu-list-card-price {
   color: var(--brand-strong);
   flex: 0 0 auto;
-  font: 600 16px/24px "Red Hat Mono", monospace;
+  font: 600 16px/24px var(--font-red-hat-mono), "Red Hat Mono", monospace;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -5984,7 +6020,7 @@ html[data-theme="dark"] .contact-card:hover {
 .menu-list-card-description {
   margin: 0;
   color: var(--muted);
-  font: 400 15px/23px "Instrument Sans", "Cairo", sans-serif;
+  font: 400 15px/23px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -6091,14 +6127,14 @@ html[data-theme="dark"] .contact-card:hover {
 /* Tablet list card */
 @media (max-width: 1023px) {
   .menu-list-card {
-    min-height: 124px;
-    padding: 14px;
+    min-height: 112px;
+    padding: 10px;
     grid-template-columns: 128px minmax(0, 1fr) 152px;
-    gap: 16px;
+    gap: 14px;
   }
 
   [dir="rtl"] .menu-list-card {
-    padding: 14px;
+    padding: 10px;
   }
 
   .menu-list-card-image {
@@ -6146,14 +6182,14 @@ html[data-theme="dark"] .contact-card:hover {
 
   .menu-list-card {
     min-height: 0;
-    padding: 12px;
+    padding: 10px;
     grid-template-columns: 92px minmax(0, 1fr);
     align-items: start;
-    gap: 12px;
+    gap: 10px;
   }
 
   [dir="rtl"] .menu-list-card {
-    padding: 12px;
+    padding: 10px;
   }
 
   .menu-list-card-image {
@@ -6249,7 +6285,7 @@ body.auth-route .header-inner {
 }
 
 body.auth-route .brand-name {
-  font: 600 16px/22px "Red Hat Text", "Cairo", sans-serif;
+  font: 600 16px/22px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
   color: var(--ink);
 }
 
@@ -6296,7 +6332,7 @@ body.auth-route .brand-name {
   align-items: center;
   gap: 4px;
   color: var(--muted);
-  font: 600 14px/20px "Instrument Sans", "Cairo", sans-serif;
+  font: 600 14px/20px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   letter-spacing: 0.1px;
   text-decoration: none;
   transition: color 180ms ease-out;
@@ -6394,7 +6430,7 @@ body.auth-route .brand-name {
 .auth-title {
   margin: 0;
   color: var(--ink);
-  font: 700 36px/44px "Red Hat Text", "Cairo", sans-serif;
+  font: 700 36px/44px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
   letter-spacing: -0.5px;
   text-align: center;
 }
@@ -6402,7 +6438,7 @@ body.auth-route .brand-name {
 .auth-subtitle {
   margin: 0;
   color: var(--muted);
-  font: 400 14px/20px "Instrument Sans", "Cairo", sans-serif;
+  font: 400 14px/20px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   text-align: center;
   max-width: 370px;
 }
@@ -6413,7 +6449,7 @@ body.auth-route .brand-name {
   align-items: center;
   gap: 16px;
   color: var(--muted);
-  font: 400 14px/20px "Instrument Sans", "Cairo", sans-serif;
+  font: 400 14px/20px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
 }
 
 .auth-divider::before,
@@ -6455,7 +6491,7 @@ body.auth-route .brand-name {
 
 .auth-label {
   color: var(--ink);
-  font: 600 14px/20px "Instrument Sans", "Cairo", sans-serif;
+  font: 600 14px/20px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   letter-spacing: 0.1px;
 }
 
@@ -6465,7 +6501,7 @@ body.auth-route .brand-name {
 
 .auth-forgot-link {
   color: var(--brand-strong);
-  font: 600 12px/16px "Instrument Sans", "Cairo", sans-serif;
+  font: 600 12px/16px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   letter-spacing: 0.2px;
   text-decoration: none;
 }
@@ -6490,7 +6526,7 @@ body.auth-route .brand-name {
   border-radius: 12px;
   background: var(--surface-raised);
   color: var(--ink);
-  font: 400 16px/20px "Instrument Sans", "Cairo", sans-serif;
+  font: 400 16px/20px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   transition: border-color 160ms ease-out, box-shadow 160ms ease-out, background-color 160ms ease-out;
 }
 
@@ -6564,7 +6600,7 @@ body.auth-route .brand-name {
   background: var(--surface-raised);
   color: var(--ink);
   text-align: center;
-  font: 600 20px/1 "Red Hat Mono", monospace;
+  font: 600 20px/1 var(--font-red-hat-mono), "Red Hat Mono", monospace;
   font-variant-numeric: tabular-nums;
   caret-color: var(--brand);
   transition: border-color 160ms ease-out, box-shadow 160ms ease-out;
@@ -6593,7 +6629,7 @@ body.auth-route .brand-name {
   justify-content: center;
   gap: 8px;
   cursor: pointer;
-  font: 600 14px/20px "Instrument Sans", "Cairo", sans-serif;
+  font: 600 14px/20px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   letter-spacing: 0.1px;
   text-align: center;
   text-decoration: none;
@@ -6644,7 +6680,7 @@ body.auth-route .brand-name {
   justify-content: center;
   gap: 8px;
   cursor: pointer;
-  font: 600 14px/20px "Instrument Sans", "Cairo", sans-serif;
+  font: 600 14px/20px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   letter-spacing: 0.1px;
   text-align: center;
   text-decoration: none;
@@ -6674,13 +6710,13 @@ body.auth-route .brand-name {
   width: 100%;
   text-align: center;
   color: var(--muted);
-  font: 400 14px/20px "Instrument Sans", "Cairo", sans-serif;
+  font: 400 14px/20px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
 }
 
 .auth-link,
 :root .auth-inline-link {
   color: var(--brand-strong);
-  font: 600 14px/20px "Instrument Sans", "Cairo", sans-serif;
+  font: 600 14px/20px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   letter-spacing: 0.1px;
   text-decoration: none;
   background: transparent;
@@ -6707,7 +6743,7 @@ body.auth-route .brand-name {
   margin: 0;
   padding: 10px 12px;
   border-radius: 10px;
-  font: 500 13px/18px "Instrument Sans", "Cairo", sans-serif;
+  font: 500 13px/18px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   border: 1px solid var(--outline);
   background: var(--surface-raised);
   color: var(--ink);
@@ -6781,13 +6817,13 @@ body.auth-route .brand-name {
 .auth-owner-title {
   margin: 0;
   color: var(--ink);
-  font: 600 16px/22px "Red Hat Text", "Cairo", sans-serif;
+  font: 600 16px/22px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
 }
 
 .auth-owner-description {
   margin: 0;
   color: var(--muted);
-  font: 400 14px/20px "Instrument Sans", "Cairo", sans-serif;
+  font: 400 14px/20px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
 }
 
 .auth-play-btn {
@@ -6802,7 +6838,7 @@ body.auth-route .brand-name {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font: 600 14px/20px "Instrument Sans", "Cairo", sans-serif;
+  font: 600 14px/20px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   letter-spacing: 0.1px;
   text-decoration: none;
   transition: opacity 160ms ease-out, transform 160ms ease-out;
@@ -7247,7 +7283,7 @@ html[data-theme="dark"] .header-favorites-btn.is-active {
 .favorites-title {
   margin: 0;
   color: var(--ink);
-  font: 700 36px/44px "Red Hat Text", "Cairo", sans-serif;
+  font: 700 36px/44px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
   letter-spacing: -0.5px;
 }
 
@@ -7318,7 +7354,7 @@ html[data-theme="dark"] .header-favorites-btn.is-active {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font: 500 12px/16px "Red Hat Mono", monospace;
+  font: 500 12px/16px var(--font-red-hat-mono), "Red Hat Mono", monospace;
 }
 
 .favorites-tab.is-active .favorites-tab-count {
@@ -7410,7 +7446,7 @@ html[data-theme="dark"] .favorites-card:hover {
 .favorites-card-title {
   margin: 0;
   color: var(--ink);
-  font: 600 16px/22px "Red Hat Text", "Cairo", sans-serif;
+  font: 600 16px/22px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -7448,7 +7484,7 @@ html[data-theme="dark"] .favorites-card:hover {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font: 500 12px/16px "Red Hat Mono", monospace;
+  font: 500 12px/16px var(--font-red-hat-mono), "Red Hat Mono", monospace;
 }
 
 .favorites-rating-badge .material-symbols-outlined {
@@ -7465,14 +7501,14 @@ html[data-theme="dark"] .favorites-card:hover {
 
 .favorites-dish-old-price {
   color: var(--subtle);
-  font: 500 12px/16px "Red Hat Mono", monospace;
+  font: 500 12px/16px var(--font-red-hat-mono), "Red Hat Mono", monospace;
   text-decoration: line-through;
   font-variant-numeric: tabular-nums;
 }
 
 .favorites-dish-price {
   color: var(--brand-strong);
-  font: 600 15px/20px "Red Hat Mono", monospace;
+  font: 600 15px/20px var(--font-red-hat-mono), "Red Hat Mono", monospace;
   white-space: nowrap;
 }
 
@@ -7686,7 +7722,7 @@ html[data-theme="dark"] .favorites-empty-icon {
 .favorites-empty-title {
   margin: 0;
   color: var(--ink);
-  font: 700 20px/26px "Red Hat Text", "Cairo", sans-serif;
+  font: 700 20px/26px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
 }
 
 .favorites-empty-description {
@@ -7963,7 +7999,7 @@ html[data-theme="dark"] .language-menu-item.is-selected {
 .profile-title {
   margin: 0;
   color: var(--ink);
-  font: 700 36px/44px "Red Hat Text", "Cairo", sans-serif;
+  font: 700 36px/44px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
   letter-spacing: -0.5px;
 }
 
@@ -8016,7 +8052,7 @@ html[data-theme="dark"] .language-menu-item.is-selected {
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  font: 700 24px/30px "Red Hat Text", "Cairo", sans-serif;
+  font: 700 24px/30px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
   letter-spacing: -0.25px;
 }
 
@@ -8036,7 +8072,7 @@ html[data-theme="dark"] .profile-avatar {
 .profile-identity-name {
   margin: 0;
   color: var(--ink);
-  font: 600 20px/26px "Red Hat Text", "Cairo", sans-serif;
+  font: 600 20px/26px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -8061,7 +8097,7 @@ html[data-theme="dark"] .profile-avatar {
 .profile-card-heading {
   margin: 0;
   color: var(--ink);
-  font: 600 16px/22px "Red Hat Text", "Cairo", sans-serif;
+  font: 600 16px/22px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
 }
 
 .profile-signin-box {
@@ -8204,7 +8240,7 @@ html[data-theme="dark"] .profile-danger-card {
 .profile-danger-title {
   margin: 0;
   color: #ba1a1a;
-  font: 600 20px/26px "Red Hat Text", "Cairo", sans-serif;
+  font: 600 20px/26px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
 }
 
 html[data-theme="dark"] .profile-danger-title {
@@ -8271,7 +8307,7 @@ html[data-theme="dark"] .profile-delete-btn:hover {
 .profile-form-title {
   margin: 0;
   color: var(--ink);
-  font: 600 20px/26px "Red Hat Text", "Cairo", sans-serif;
+  font: 600 20px/26px var(--font-red-hat-text), "Red Hat Text", var(--font-cairo), "Cairo", sans-serif;
 }
 
 .profile-form-subtitle {
@@ -8396,7 +8432,7 @@ html[data-theme="dark"] .profile-input-icon.is-brand {
 }
 
 .profile-input-mono {
-  font-family: "Red Hat Mono", monospace;
+  font-family: var(--font-red-hat-mono), "Red Hat Mono", monospace;
   font-weight: 500;
 }
 
@@ -8520,7 +8556,7 @@ html[data-theme="dark"] .profile-input-icon.is-brand {
   gap: 5px;
   padding: 3px 10px;
   border-radius: 9999px;
-  font: 600 12px/16px "Instrument Sans", "Cairo", sans-serif;
+  font: 600 12px/16px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   letter-spacing: 0.15px;
   white-space: nowrap;
   flex: 0 0 auto;
@@ -8624,7 +8660,7 @@ html[data-theme="dark"] .restaurant-status-badge-overlay {
   justify-content: center;
   gap: 8px;
   color: var(--brand-strong);
-  font: 600 14px/20px "Instrument Sans", "Cairo", sans-serif;
+  font: 600 14px/20px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
 }
 
 html[data-theme="dark"] .auth-verify-status {
@@ -8712,7 +8748,7 @@ html[data-theme="dark"] .review-login-icon {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font: 600 14px/20px "Instrument Sans", "Cairo", sans-serif;
+  font: 600 14px/20px var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif;
   cursor: pointer;
   transition: background-color 140ms ease-out, border-color 140ms ease-out;
 }
@@ -8750,7 +8786,7 @@ html[data-theme="dark"] .review-login-icon {
 #menu-page[data-menu-themed="true"],
 #food-detail-page[data-menu-themed="true"] {
   background: var(--page);
-  font-family: var(--menu-font-family, "Instrument Sans", "Cairo", sans-serif);
+  font-family: var(--menu-font-family, var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif);
 }
 
 /* Font family applied across menu & dish text elements */
@@ -8765,7 +8801,7 @@ html[data-theme="dark"] .review-login-icon {
 #food-detail-page[data-menu-themed="true"] h2,
 #food-detail-page[data-menu-themed="true"] p,
 #food-detail-page[data-menu-themed="true"] button {
-  font-family: var(--menu-font-family, "Instrument Sans", "Cairo", sans-serif);
+  font-family: var(--menu-font-family, var(--font-instrument-sans), "Instrument Sans", var(--font-cairo), "Cairo", sans-serif);
 }
 
 /* Primary color: icons across menu header (excluding rating star), search, location address, and dish detail */
@@ -8947,7 +8983,7 @@ html[data-theme="dark"] #menu-page .menu-list-card:not(.menu-card-shimmer):hover
   padding: 4px 0;
   background: linear-gradient(135deg, #ef4444 0%, #dc2626 55%, #b91c1c 100%);
   color: #ffffff;
-  font: 700 11px/14px "Red Hat Mono", "Instrument Sans", sans-serif;
+  font: 700 11px/14px var(--font-red-hat-mono), "Red Hat Mono", var(--font-instrument-sans), "Instrument Sans", sans-serif;
   letter-spacing: 0.45px;
   text-align: center;
   text-transform: uppercase;

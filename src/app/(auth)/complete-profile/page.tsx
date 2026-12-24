@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useI18n } from "@/providers/I18nProvider";
 import { useAuth, extractFirstName } from "@/providers/AuthProvider";
 import { signInCustomer } from "@/lib/supabase/auth";
+import { AnimatedFeedback } from "@/components/shared/AnimatedFeedback";
 
 const PHONE_RE = /^[+]?[0-9 ().-]{6,20}$/;
 
@@ -164,11 +165,7 @@ export default function CompleteProfilePage() {
               />
             </div>
 
-            {feedback && (
-              <p className="auth-feedback is-error" role="status" aria-live="polite">
-                {feedback}
-              </p>
-            )}
+            <AnimatedFeedback message={feedback} tone="error" />
 
             <button className="auth-primary-btn" type="submit" disabled={submitting}>
               {submitting && <span className="auth-btn-spinner" aria-hidden="true" />}

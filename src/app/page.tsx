@@ -103,16 +103,16 @@ export default function HomePage() {
           icon: "storefront"
         },
         {
-          id: "dishes",
+          id: "food-items",
           value: formatNumber(stats.dishCount, meta.locale),
-          label: page.statistics.dishes || "Dishes to Explore",
+          label: page.statistics["food-items"] || "Dishes to Explore",
           icon: "restaurant_menu"
         },
         {
-          id: "speed",
-          value: page.statisticsValues?.speed || `${stats.loadTimeSeconds.toFixed(1)}s`,
-          label: page.statistics.speed || "Instant Menu Opening",
-          icon: "bolt"
+          id: "load-time",
+          value: page.statisticsValues?.["load-time"] || "Instant",
+          label: page.statistics["load-time"] || "Menu Opening",
+          icon: "speed"
         }
       ]
     : [];
@@ -156,23 +156,24 @@ export default function HomePage() {
           {statsStatus === "loading" &&
             Array.from({ length: 3 }).map((_, idx) => (
               <div key={idx} className="stat-card stat-card-shimmer" aria-hidden="true">
-                <div className="stat-icon shimmer-block" />
-                <div className="stat-copy">
-                  <div className="shimmer-block shimmer-line shimmer-line-stat-value" />
-                  <div className="shimmer-block shimmer-line shimmer-line-stat-label" />
+                <span className="stat-icon shimmer-block shimmer-stat-icon" />
+                <div className="stat-shimmer-content">
+                  <span className="shimmer-block shimmer-line shimmer-line-stat-value" />
+                  <span className="shimmer-block shimmer-line shimmer-line-stat-label" />
                 </div>
               </div>
             ))}
 
           {statsStatus === "error" && (
-            <div className="stats-state-panel" role="alert">
-              <div className="stats-state-copy">
-                <p className="stats-state-title">{ui.statsLoadErrorTitle}</p>
-                <p className="stats-state-message">{statsError}</p>
+            <div className="restaurants-feedback-card stats-feedback-card is-error" role="alert">
+              <div className="restaurants-feedback-icon" aria-hidden="true">
+                <span className="material-symbols-outlined">cloud_off</span>
               </div>
+              <h3 className="restaurants-feedback-title">{ui.statsLoadErrorTitle}</h3>
+              <p className="restaurants-feedback-message">{statsError}</p>
               <button
                 type="button"
-                className="stats-retry-btn"
+                className="restaurants-feedback-retry"
                 onClick={() => void loadStats(true)}
               >
                 {ui.retryLabel}
@@ -182,15 +183,15 @@ export default function HomePage() {
 
           {statsStatus === "ready" &&
             statCards.map((stat) => (
-              <div key={stat.id} className="stat-card">
+              <article key={stat.id} className="stat-card" data-stat-id={stat.id}>
                 <span className="stat-icon" aria-hidden="true">
                   <span className="material-symbols-outlined">{stat.icon}</span>
                 </span>
                 <div className="stat-copy">
-                  <span className="stat-value">{stat.value}</span>
-                  <span className="stat-label">{stat.label}</span>
+                  <p className="stat-value">{stat.value}</p>
+                  <p className="stat-label">{stat.label}</p>
                 </div>
-              </div>
+              </article>
             ))}
         </div>
       </section>
@@ -215,25 +216,25 @@ export default function HomePage() {
           <div ref={restGridRef} className="restaurant-grid" id="restaurant-list">
             {restStatus === "loading" &&
               Array.from({ length: 4 }).map((_, idx) => (
-                <article key={idx} className="restaurant-card restaurant-card-shimmer" aria-hidden="true">
+                <div key={idx} className="restaurant-card restaurant-card-shimmer" aria-hidden="true">
                   <div className="restaurant-image shimmer-block" />
                   <div className="restaurant-meta">
-                    <div className="shimmer-block shimmer-line shimmer-line-title" />
-                    <div className="shimmer-block shimmer-line shimmer-line-rating" />
+                    <span className="shimmer-block shimmer-line shimmer-line-name" />
+                    <span className="shimmer-block shimmer-line shimmer-line-rating" />
                   </div>
-                </article>
+                </div>
               ))}
 
             {restStatus === "error" && (
-              <div className="restaurants-state-panel" role="alert">
-                <div className="empty-state-icon" aria-hidden="true">
+              <div className="restaurants-feedback-card is-error" role="alert">
+                <div className="restaurants-feedback-icon" aria-hidden="true">
                   <span className="material-symbols-outlined">cloud_off</span>
                 </div>
-                <h3 className="restaurants-state-title">{ui.restaurantsLoadErrorTitle}</h3>
-                <p className="restaurants-state-description">{restError}</p>
+                <h3 className="restaurants-feedback-title">{ui.restaurantsLoadErrorTitle}</h3>
+                <p className="restaurants-feedback-message">{restError}</p>
                 <button
                   type="button"
-                  className="restaurants-retry-btn"
+                  className="restaurants-feedback-retry"
                   onClick={() => void loadRestaurants(true)}
                 >
                   {ui.retryLabel}
@@ -242,12 +243,12 @@ export default function HomePage() {
             )}
 
             {restStatus === "ready" && restaurants.length === 0 && (
-              <div className="restaurants-state-panel">
-                <div className="empty-state-icon" aria-hidden="true">
+              <div className="restaurants-feedback-card" role="status">
+                <div className="restaurants-feedback-icon" aria-hidden="true">
                   <span className="material-symbols-outlined">storefront</span>
                 </div>
-                <h3 className="restaurants-state-title">{ui.restaurantsEmptyTitle}</h3>
-                <p className="restaurants-state-description">{ui.restaurantsEmptyDescription}</p>
+                <h3 className="restaurants-feedback-title">{ui.restaurantsEmptyTitle}</h3>
+                <p className="restaurants-feedback-message">{ui.restaurantsEmptyDescription}</p>
               </div>
             )}
 

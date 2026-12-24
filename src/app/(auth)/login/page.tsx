@@ -12,6 +12,7 @@ import {
   signInWithGoogle
 } from "@/lib/supabase/auth";
 import { PasswordInput } from "@/components/auth/PasswordInput";
+import { AnimatedFeedback } from "@/components/shared/AnimatedFeedback";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -176,11 +177,7 @@ export default function LoginPage() {
               />
             </div>
 
-            {feedback && (
-              <p className="auth-feedback is-error" role="status" aria-live="polite">
-                {feedback}
-              </p>
-            )}
+            <AnimatedFeedback message={feedback} tone="error" />
 
             <button className="auth-primary-btn" type="submit" disabled={submitting || googleLoading}>
               {submitting && <span className="auth-btn-spinner" aria-hidden="true" />}

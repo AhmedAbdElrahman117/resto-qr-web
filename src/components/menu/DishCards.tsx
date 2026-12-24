@@ -74,6 +74,7 @@ function useDishCardActions(item: MenuItem, menuData: RestaurantMenuBundle) {
     handleAdd,
     handleIncrement: () => setItemQuantity(item.id, qty + 1),
     handleDecrement: () => setItemQuantity(item.id, qty - 1),
+    handleRemove: () => setItemQuantity(item.id, 0),
     handleDetailsClick
   };
 }
@@ -88,6 +89,7 @@ export function DishGridCard({ item, menuData, onBeforeNavigate }: DishCardProps
     handleAdd,
     handleIncrement,
     handleDecrement,
+    handleRemove,
     handleDetailsClick
   } = useDishCardActions(item, menuData);
 
@@ -124,6 +126,7 @@ export function DishGridCard({ item, menuData, onBeforeNavigate }: DishCardProps
               onAdd={handleAdd}
               onIncrement={handleIncrement}
               onDecrement={handleDecrement}
+              onRemove={handleRemove}
             />
           </div>
           <Link
@@ -153,6 +156,7 @@ export function DishListCard({ item, menuData, onBeforeNavigate }: DishCardProps
     handleAdd,
     handleIncrement,
     handleDecrement,
+    handleRemove,
     handleDetailsClick
   } = useDishCardActions(item, menuData);
 
@@ -189,6 +193,7 @@ export function DishListCard({ item, menuData, onBeforeNavigate }: DishCardProps
             onAdd={handleAdd}
             onIncrement={handleIncrement}
             onDecrement={handleDecrement}
+            onRemove={handleRemove}
           />
         </div>
         <Link

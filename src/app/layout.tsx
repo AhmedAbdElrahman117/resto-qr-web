@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cairo, Instrument_Sans, Red_Hat_Mono, Red_Hat_Text } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/providers/AppProviders";
+import { AnimationBootstrap } from "@/components/layout/AnimationBootstrap";
 import { GlobalStateScreens } from "@/components/layout/GlobalStateScreens";
 import { HashRedirectBridge } from "@/components/layout/HashRedirectBridge";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -75,6 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body suppressHydrationWarning>
         <AppProviders>
+          <AnimationBootstrap />
           <HashRedirectBridge />
           <GlobalStateScreens />
           <SiteHeader />

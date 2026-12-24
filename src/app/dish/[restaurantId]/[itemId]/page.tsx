@@ -120,8 +120,35 @@ export default function DishDetailPage() {
   if (status === "loading") {
     return (
       <main className="food-detail-page" id="food-detail-page">
-        <div className="food-detail-main">
-          <div className="shimmer-block" style={{ width: "100%", height: "380px", borderRadius: "16px" }} />
+        <div className="food-detail-main" aria-busy="true">
+          <span
+            className="shimmer-block shimmer-line"
+            style={{ width: "160px", height: "20px", marginBottom: "24px" }}
+            aria-hidden="true"
+          />
+          <section className="food-detail-layout food-detail-content" aria-hidden="true">
+            <div className="food-detail-media">
+              <div className="food-detail-media-inner">
+                <div className="food-detail-image shimmer-block" style={{ aspectRatio: "4 / 3" }} />
+              </div>
+            </div>
+            <div className="food-detail-copy">
+              <div className="food-detail-meta">
+                <span className="shimmer-block shimmer-line" style={{ width: "92px", height: "24px", borderRadius: "999px" }} />
+              </div>
+              <div className="food-detail-title-row">
+                <span className="shimmer-block shimmer-line" style={{ width: "62%", height: "32px" }} />
+                <span className="shimmer-block shimmer-line" style={{ width: "76px", height: "28px" }} />
+              </div>
+              <span className="shimmer-block shimmer-line" style={{ width: "100%", height: "16px", marginTop: "8px" }} />
+              <span className="shimmer-block shimmer-line" style={{ width: "86%", height: "16px", marginTop: "6px" }} />
+              <span className="shimmer-block shimmer-line" style={{ width: "58%", height: "16px", marginTop: "6px" }} />
+              <div className="food-detail-order" style={{ marginTop: "24px" }}>
+                <span className="shimmer-block" style={{ flex: 1, height: "48px", borderRadius: "12px" }} />
+                <span className="shimmer-block" style={{ width: "48px", height: "48px", borderRadius: "12px" }} />
+              </div>
+            </div>
+          </section>
         </div>
       </main>
     );
@@ -241,6 +268,10 @@ export default function DishDetailPage() {
                   onDecrement={() => {
                     setItemQuantity(item.id, qty - 1);
                     if (qty - 1 <= 0) setJustAddedQty(null);
+                  }}
+                  onRemove={() => {
+                    setItemQuantity(item.id, 0);
+                    setJustAddedQty(null);
                   }}
                 />
               </div>

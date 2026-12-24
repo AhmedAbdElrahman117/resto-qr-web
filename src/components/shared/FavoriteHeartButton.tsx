@@ -41,7 +41,7 @@ export function FavoriteHeartButton({
       ref={btnRef}
       id={id}
       type="button"
-      className={`${className || `card-favorite-btn${compact ? " is-compact" : ""}`}${active ? " is-favorited" : ""}`}
+      className={`${className || `card-favorite-btn${compact ? " card-favorite-btn-sm" : ""}`}${active ? " is-favorited" : ""}`}
       aria-pressed={active}
       aria-label={ariaLabel}
       onClick={(e) => {

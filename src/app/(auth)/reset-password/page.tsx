@@ -7,6 +7,7 @@ import { useI18n } from "@/providers/I18nProvider";
 import { useAuth } from "@/providers/AuthProvider";
 import { changePassword } from "@/lib/supabase/auth";
 import { PasswordInput } from "@/components/auth/PasswordInput";
+import { AnimatedFeedback } from "@/components/shared/AnimatedFeedback";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -112,11 +113,7 @@ export default function ResetPasswordPage() {
               />
             </div>
 
-            {feedback && (
-              <p className="auth-feedback is-error" role="status" aria-live="polite">
-                {feedback}
-              </p>
-            )}
+            <AnimatedFeedback message={feedback} tone="error" />
 
             <button className="auth-primary-btn" type="submit" disabled={submitting}>
               {submitting && <span className="auth-btn-spinner" aria-hidden="true" />}

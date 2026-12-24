@@ -165,7 +165,13 @@ export default function RestaurantsDirectoryPage() {
                     aria-pressed={sort === opt.id}
                     onClick={() => handleSortClick(opt.id)}
                   >
-                    <span className="material-symbols-outlined" aria-hidden="true">{opt.icon}</span>
+                    <span
+                      className="material-symbols-outlined sort-option-icon"
+                      aria-hidden="true"
+                      hidden={sort !== opt.id}
+                    >
+                      {opt.icon}
+                    </span>
                     <span>{page.directory.sortOptions[opt.id] || opt.id}</span>
                   </button>
                 ))}
@@ -221,25 +227,28 @@ export default function RestaurantsDirectoryPage() {
             <div ref={gridRef} className="directory-grid" id="directory-restaurant-list">
               {status === "loading" &&
                 Array.from({ length: 8 }).map((_, idx) => (
-                  <article key={idx} className="directory-card directory-card-shimmer" aria-hidden="true">
-                    <div className="directory-image shimmer-block" />
+                  <div key={idx} className="restaurant-card directory-card directory-card-shimmer" aria-hidden="true">
+                    <div className="restaurant-image shimmer-block" />
                     <div className="directory-card-content">
-                      <div className="shimmer-block shimmer-line shimmer-line-title" />
-                      <div className="shimmer-block shimmer-line shimmer-line-subtitle" />
+                      <div className="directory-restaurant-copy directory-shimmer-copy">
+                        <span className="shimmer-block shimmer-line shimmer-line-dir-name" />
+                        <span className="shimmer-block shimmer-line shimmer-line-dir-cat" />
+                      </div>
+                      <span className="shimmer-block shimmer-line shimmer-line-rating" />
                     </div>
-                  </article>
+                  </div>
                 ))}
 
               {status === "error" && (
-                <div className="restaurants-state-panel" role="alert">
-                  <div className="empty-state-icon" aria-hidden="true">
+                <div className="restaurants-feedback-card is-error" role="alert">
+                  <div className="restaurants-feedback-icon" aria-hidden="true">
                     <span className="material-symbols-outlined">cloud_off</span>
                   </div>
-                  <h3 className="restaurants-state-title">{ui.restaurantsLoadErrorTitle}</h3>
-                  <p className="restaurants-state-description">{errorMessage}</p>
+                  <h3 className="restaurants-feedback-title">{ui.restaurantsLoadErrorTitle}</h3>
+                  <p className="restaurants-feedback-message">{errorMessage}</p>
                   <button
                     type="button"
-                    className="restaurants-retry-btn"
+                    className="restaurants-feedback-retry"
                     onClick={() => void loadDirectory({ forceRefresh: true })}
                   >
                     {ui.retryLabel}
@@ -252,7 +261,8 @@ export default function RestaurantsDirectoryPage() {
                   <Link
                     key={restaurant.id}
                     href={`/menu/${encodeURIComponent(restaurant.id)}`}
-                    className="directory-card"
+                    className="restaurant-card directory-card"
+                    data-restaurant-id={restaurant.id}
                     aria-label={
                       typeof ui.viewRestaurantMenuAria === "function"
                         ? ui.viewRestaurantMenuAria(restaurant.name)
@@ -264,9 +274,9 @@ export default function RestaurantsDirectoryPage() {
                       });
                     }}
                   >
-                    <div className="directory-card-media">
+                    <div className="restaurant-card-media">
                       <img
-                        className="directory-image"
+                        className="restaurant-image"
                         src={restaurant.imageUrl}
                         alt={restaurant.imageAlt}
                         loading="lazy"
@@ -293,18 +303,18 @@ export default function RestaurantsDirectoryPage() {
                       />
                     </div>
                     <div className="directory-card-content">
-                      <div className="directory-card-header">
-                        <h2 className="directory-card-name" dir="auto">
+                      <div className="directory-restaurant-copy">
+                        <h2 className="directory-restaurant-name" dir="auto">
                           {restaurant.name}
                         </h2>
-                        <span className="rating">
-                          <span className="material-symbols-outlined" aria-hidden="true">star</span>
-                          {formatRating(restaurant.rating ?? 0, meta.locale)}
-                        </span>
+                        <p className="directory-restaurant-category" dir="auto">
+                          {restaurant.category || restaurant.description || restaurant.address}
+                        </p>
                       </div>
-                      <p className="directory-card-category" dir="auto">
-                        {restaurant.description || restaurant.address || restaurant.category}
-                      </p>
+                      <span className="directory-rating">
+                        <span className="material-symbols-outlined" aria-hidden="true">star</span>
+                        {formatRating(restaurant.rating ?? 0, meta.locale)}
+                      </span>
                     </div>
                   </Link>
                 ))}

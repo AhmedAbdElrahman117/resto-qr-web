@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useI18n } from "@/providers/I18nProvider";
 import { useAuth } from "@/providers/AuthProvider";
 import { useFavorites } from "@/providers/FavoritesProvider";
 import { useCart } from "@/providers/CartProvider";
 import { formatCurrency, formatNumber, formatRating, getItemDiscountPercent } from "@/lib/formatters";
+import { animateExit, animateListEntrance } from "@/lib/animations";
 import { DiscountRibbon } from "@/components/shared/DiscountRibbon";
 import { QuantityControl } from "@/components/shared/QuantityControl";
 
@@ -17,11 +18,18 @@ export default function FavoritesPage() {
   const { getItemQuantity, addItem, setItemQuantity } = useCart();
 
   const [activeTab, setActiveTab] = useState<"restaurants" | "dishes">("restaurants");
+  const gridRef = useRef<HTMLElement | null>(null);
   const isSignedIn = Boolean(user && !user.isGuest);
 
   useEffect(() => {
     document.title = `${ui.favoritesTitle || "Your Favorites"} — RestoQR`;
   }, [ui.favoritesTitle]);
+
+  useEffect(() => {
+    if (isSignedIn) {
+      animateListEntrance(gridRef.current);
+    }
+  }, [activeTab, isSignedIn]);
 
   const activeList = activeTab === "restaurants" ? favoriteRestaurants : favoriteDishes;
 
@@ -117,13 +125,13 @@ export default function FavoritesPage() {
             </Link>
           </section>
         ) : (
-          <section className="favorites-grid" id="favorites-grid" aria-live="polite">
+          <section ref={gridRef} className="favorites-grid" id="favorites-grid" aria-live="polite">
             {activeTab === "restaurants"
               ? favoriteRestaurants.map((rest) => {
                   const href = `/menu/${encodeURIComponent(rest.id)}`;
                   return (
-                    <article key={rest.id} className="favorites-card">
-                      <Link className="favorites-card-main" href={href}>
+                    <article key={rest.id} className="favorites-card favorites-restaurant-card" data-favorite-card-id={rest.id}>
+                      <Link className="favorites-card-main favorites-card-link" href={href}>
                         <div className="favorites-card-media">
                           <img
                             className="favorites-card-image"
@@ -142,21 +150,30 @@ export default function FavoritesPage() {
                             )}
                           </div>
                           {rest.rating !== null && (
-                            <span className="rating">
+                            <span className="favorites-rating-badge">
                               <span className="material-symbols-outlined" aria-hidden="true">star</span>
                               {formatRating(rest.rating, meta.locale)}
                             </span>
                           )}
                         </div>
+                        {(rest.description || rest.address) && (
+                          <p className="favorites-card-description" dir="auto">
+                            {rest.description || rest.address}
+                          </p>
+                        )}
                       </Link>
-                      <div className="favorites-card-footer">
+                      <div className="favorites-card-footer favorites-restaurant-footer">
                         <Link className="favorites-visit-btn" href={href}>
-                          {ui.favoritesVisitMenu || "View Menu"}
+                          <span>{ui.favoritesVisitMenu || "View Menu"}</span>
+                          <span className="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
                         </Link>
                         <button
                           type="button"
                           className="favorites-remove-btn"
-                          onClick={() => toggleFavorite("restaurant", rest)}
+                          onClick={(e) => {
+                            const card = e.currentTarget.closest(".favorites-card");
+                            animateExit(card, () => toggleFavorite("restaurant", rest));
+                          }}
                         >
                           <span className="material-symbols-outlined" aria-hidden="true">delete</span>
                           <span>{ui.removeLabel || "Remove"}</span>
@@ -176,7 +193,7 @@ export default function FavoritesPage() {
                     : "/restaurants";
 
                   return (
-                    <article key={dish.id} className="favorites-card">
+                    <article key={dish.id} className="favorites-card favorites-dish-card" data-favorite-card-id={dish.id}>
                       <div className="favorites-card-main">
                         <div className="favorites-card-media">
                           <img
@@ -211,8 +228,9 @@ export default function FavoritesPage() {
 
                       <div className="favorites-card-footer favorites-dish-footer">
                         <div className="favorites-dish-actions-row">
-                          <div className="favorites-dish-cart-slot">
+                          <div className="favorites-dish-cart-slot" data-fav-cart-slot={dish.id}>
                             <QuantityControl
+                              variant="favorites"
                               itemName={dish.title}
                               quantity={qty}
                               onAdd={() =>
@@ -229,17 +247,21 @@ export default function FavoritesPage() {
                               }
                               onIncrement={() => setItemQuantity(dish.id, qty + 1)}
                               onDecrement={() => setItemQuantity(dish.id, qty - 1)}
+                              onRemove={() => setItemQuantity(dish.id, 0)}
                             />
                           </div>
-                          <Link className="menu-card-action" href={detailsHref}>
+                          <Link className="favorites-details-btn" href={detailsHref}>
                             <span className="material-symbols-outlined" aria-hidden="true">visibility</span>
                             <span>{ui.showDetails || "Show Details"}</span>
                           </Link>
                         </div>
                         <button
                           type="button"
-                          className="favorites-remove-btn"
-                          onClick={() => toggleFavorite("item", dish)}
+                          className="favorites-remove-btn favorites-remove-btn-full"
+                          onClick={(e) => {
+                            const card = e.currentTarget.closest(".favorites-card");
+                            animateExit(card, () => toggleFavorite("item", dish));
+                          }}
                         >
                           <span className="material-symbols-outlined" aria-hidden="true">delete</span>
                           <span>{ui.removeLabel || "Remove"}</span>

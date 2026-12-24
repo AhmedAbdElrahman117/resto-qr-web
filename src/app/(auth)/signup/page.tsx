@@ -7,6 +7,7 @@ import { useI18n } from "@/providers/I18nProvider";
 import { useAuth } from "@/providers/AuthProvider";
 import { checkEmailExists, sendOtpEmail, signInWithGoogle } from "@/lib/supabase/auth";
 import { PasswordInput } from "@/components/auth/PasswordInput";
+import { AnimatedFeedback } from "@/components/shared/AnimatedFeedback";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^[+]?[0-9 ().-]{6,20}$/;
@@ -199,11 +200,7 @@ export default function SignUpPage() {
               />
             </div>
 
-            {feedback && (
-              <p className="auth-feedback is-error" role="status" aria-live="polite">
-                {feedback}
-              </p>
-            )}
+            <AnimatedFeedback message={feedback} tone="error" />
 
             <button className="auth-primary-btn" type="submit" disabled={submitting || googleLoading}>
               {submitting && <span className="auth-btn-spinner" aria-hidden="true" />}

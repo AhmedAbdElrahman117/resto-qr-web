@@ -13,6 +13,7 @@ import { reportError, RestoQRFetchError } from "@/lib/error-reporter";
 import { formatNumber, formatRating, getUserInitials } from "@/lib/formatters";
 import { BaseDialog } from "@/components/dialogs/AppDialogs";
 import { Pagination } from "@/components/shared/Pagination";
+import { AnimatedFeedback } from "@/components/shared/AnimatedFeedback";
 import type { RestaurantComment } from "@/types/domain";
 
 interface ReviewsSectionProps {
@@ -220,7 +221,7 @@ export function ReviewsSection({
               {[1, 2, 3, 4, 5].map((star) => (
                 <span
                   key={star}
-                  className={`material-symbols-outlined${star <= roundedStars ? " is-filled" : ""}`}
+                  className={`material-symbols-outlined comment-star${star <= roundedStars ? " is-filled" : ""}`}
                 >
                   star
                 </span>
@@ -282,13 +283,11 @@ export function ReviewsSection({
 
         <div className="menu-review-form-footer">
           {feedback && (
-            <p
-              className={`menu-review-form-feedback ${feedback.type === "error" ? "is-error" : "is-success"}`}
-              role="status"
-              aria-live="polite"
-            >
-              {feedback.text}
-            </p>
+            <AnimatedFeedback
+              message={feedback.text}
+              tone={feedback.type}
+              className="menu-review-form-feedback"
+            />
           )}
           <button className="menu-review-submit" id="menu-review-submit" type="submit" disabled={submitting}>
             <span className="material-symbols-outlined menu-review-submit-icon" aria-hidden="true">send</span>
@@ -299,22 +298,29 @@ export function ReviewsSection({
 
       <div className="menu-comments-list" id="menu-comments-list" aria-live="polite">
         {loadingPage &&
-          Array.from({ length: 3 }).map((_, idx) => (
-            <article key={idx} className="comment-card comment-card-shimmer" aria-hidden="true">
-              <div className="comment-card-header">
-                <div className="comment-avatar shimmer-block" />
-                <div className="comment-meta">
-                  <div className="shimmer-block shimmer-line shimmer-line-comment-author" />
-                  <div className="shimmer-block shimmer-line shimmer-line-comment-date" />
+          Array.from({ length: 4 }).map((_, idx) => (
+            <div key={idx} className="comment-card comment-card-shimmer" aria-hidden="true">
+              <div className="comment-avatar shimmer-block" />
+              <div className="comment-card-body">
+                <div className="comment-card-header">
+                  <span className="shimmer-block shimmer-line shimmer-line-comment-name" />
+                  <span className="shimmer-block shimmer-line shimmer-line-comment-stars" />
                 </div>
+                <span className="shimmer-block shimmer-line shimmer-line-comment-text" />
+                <span className="shimmer-block shimmer-line shimmer-line-comment-text is-short" />
               </div>
-              <div className="shimmer-block shimmer-line shimmer-line-comment-body" />
-            </article>
+            </div>
           ))}
 
         {!loadingPage && comments.length === 0 && (
-          <div className="menu-comments-empty">
-            <p>{ui.reviewsEmpty || "No reviews yet. Be the first to rate this restaurant!"}</p>
+          <div className="comments-empty-state">
+            <span className="material-symbols-outlined comments-empty-icon" aria-hidden="true">
+              rate_review
+            </span>
+            <h3 className="comments-empty-title">{ui.commentsEmptyTitle || "No reviews yet"}</h3>
+            <p className="comments-empty-description">
+              {ui.commentsEmptyDescription || ui.reviewsEmpty || "Be the first to rate this restaurant!"}
+            </p>
           </div>
         )}
 
@@ -322,127 +328,144 @@ export function ReviewsSection({
           comments.map((c) => {
             const isEditing = editingId === c.id;
             return (
-              <article key={c.id} className={`comment-card${c.isOwner ? " is-own-comment" : ""}`}>
-                <div className="comment-card-header">
-                  <div className="comment-author-wrap">
-                    <div className="comment-avatar" aria-hidden="true">
-                      {getUserInitials(c.userName)}
-                    </div>
-                    <div className="comment-meta">
-                      <span className="comment-author" dir="auto">{c.userName}</span>
-                      <span className="comment-date">{formatCommentDate(c.createdAt)}</span>
-                    </div>
-                  </div>
-
-                  <div className="comment-card-right">
-                    {c.rating !== null && (
-                      <div className="comment-stars" aria-label={`${c.rating} out of 5 stars`}>
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <span
-                            key={star}
-                            className={`material-symbols-outlined${star <= (c.rating ?? 0) ? " is-filled" : ""}`}
-                            aria-hidden="true"
-                          >
-                            star
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
-                    {c.isOwner && !isEditing && (
-                      <div className="comment-actions-wrap">
-                        <button
-                          type="button"
-                          className="comment-menu-trigger"
-                          aria-label="Review actions"
-                          aria-expanded={openMenuId === c.id}
-                          onClick={() => setOpenMenuId((prev) => (prev === c.id ? null : c.id))}
-                        >
-                          <span className="material-symbols-outlined" aria-hidden="true">more_vert</span>
-                        </button>
-                        {openMenuId === c.id && (
-                          <div className="comment-actions-menu" role="menu">
-                            <button
-                              type="button"
-                              role="menuitem"
-                              className="comment-actions-item"
-                              onClick={() => {
-                                setOpenMenuId(null);
-                                setEditingId(c.id);
-                                setEditRating(c.rating ?? 5);
-                                setEditText(c.comment || "");
-                              }}
-                            >
-                              <span className="material-symbols-outlined" aria-hidden="true">edit</span>
-                              <span>{ui.editReview || "Edit"}</span>
-                            </button>
-                            <button
-                              type="button"
-                              role="menuitem"
-                              className="comment-actions-item is-danger"
-                              onClick={() => {
-                                setOpenMenuId(null);
-                                setPendingDeleteComment(c);
-                              }}
-                            >
-                              <span className="material-symbols-outlined" aria-hidden="true">delete</span>
-                              <span>{ui.deleteReview || "Delete"}</span>
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
+              <article
+                key={c.id}
+                className={`comment-card${isEditing ? " is-editing" : ""}`}
+                data-comment-id={c.id}
+              >
+                <div className="comment-avatar" aria-hidden="true">
+                  {getUserInitials(c.userName)}
                 </div>
 
-                {isEditing ? (
-                  <div className="comment-edit-form">
-                    <div className="star-rating-input">
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <button
-                          key={star}
-                          type="button"
-                          className={`star-rating-btn${star <= editRating ? " is-active" : ""}`}
-                          onClick={() => setEditRating(star)}
-                        >
-                          <span className="material-symbols-outlined" aria-hidden="true">star</span>
-                        </button>
-                      ))}
+                <div className="comment-card-body">
+                  <div className="comment-card-header">
+                    <div className="comment-author-wrap">
+                      <h4 className="comment-author" dir="auto">{c.userName}</h4>
+                      {c.createdAt && (
+                        <time className="comment-date" dateTime={c.createdAt}>
+                          {formatCommentDate(c.createdAt)}
+                        </time>
+                      )}
                     </div>
-                    <textarea
-                      className="comment-edit-textarea"
-                      rows={3}
-                      maxLength={500}
-                      dir="auto"
-                      value={editText}
-                      onChange={(e) => setEditText(e.target.value)}
-                    />
-                    <div className="comment-edit-actions">
-                      <button
-                        type="button"
-                        className="comment-edit-cancel"
-                        disabled={savingEdit}
-                        onClick={() => setEditingId(null)}
-                      >
-                        {ui.cancel || "Cancel"}
-                      </button>
-                      <button
-                        type="button"
-                        className="comment-edit-save"
-                        disabled={savingEdit}
-                        onClick={() => void handleSaveEdit(c.id)}
-                      >
-                        {savingEdit ? ui.saving || "Saving…" : ui.saveChanges || "Save"}
-                      </button>
+
+                    <div className="comment-header-meta">
+                      {!isEditing && c.rating !== null && c.rating >= 1 && (
+                        <div className="comment-stars" aria-label={`${c.rating} / 5`}>
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <span
+                              key={star}
+                              className={`material-symbols-outlined comment-star${star <= (c.rating ?? 0) ? " is-filled" : ""}`}
+                              aria-hidden="true"
+                            >
+                              star
+                            </span>
+                          ))}
+                          <span className="comment-rating-value">{`${c.rating}.0`}</span>
+                        </div>
+                      )}
+
+                      {c.isOwner && !isEditing && (
+                        <div className="comment-options">
+                          <button
+                            type="button"
+                            className="comment-options-btn"
+                            aria-haspopup="menu"
+                            aria-label={ui.commentOptionsAria || "Review actions"}
+                            aria-expanded={openMenuId === c.id}
+                            onClick={() => setOpenMenuId((prev) => (prev === c.id ? null : c.id))}
+                          >
+                            <span className="material-symbols-outlined" aria-hidden="true">more_vert</span>
+                          </button>
+                          {openMenuId === c.id && (
+                            <div className="comment-options-menu" role="menu">
+                              <button
+                                type="button"
+                                role="menuitem"
+                                className="comment-options-item"
+                                onClick={() => {
+                                  setOpenMenuId(null);
+                                  setEditingId(c.id);
+                                  setEditRating(c.rating ?? 5);
+                                  setEditText(c.comment || "");
+                                }}
+                              >
+                                <span className="material-symbols-outlined" aria-hidden="true">edit</span>
+                                <span>{ui.commentEditAction || ui.editReview || "Edit"}</span>
+                              </button>
+                              <button
+                                type="button"
+                                role="menuitem"
+                                className="comment-options-item is-danger"
+                                onClick={() => {
+                                  setOpenMenuId(null);
+                                  setPendingDeleteComment(c);
+                                }}
+                              >
+                                <span className="material-symbols-outlined" aria-hidden="true">delete</span>
+                                <span>{ui.commentDeleteAction || ui.deleteReview || "Delete"}</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
-                ) : (
-                  c.comment && (
-                    <p className="comment-body" dir="auto">
-                      {c.comment}
-                    </p>
-                  )
-                )}
+
+                  {isEditing ? (
+                    <form
+                      className="comment-edit-form"
+                      noValidate
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        void handleSaveEdit(c.id);
+                      }}
+                    >
+                      <div className="star-rating-input comment-edit-stars" role="radiogroup">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <button
+                            key={star}
+                            type="button"
+                            className={`star-rating-btn${star <= editRating ? " is-active" : ""}`}
+                            onClick={() => setEditRating(star)}
+                          >
+                            <span className="material-symbols-outlined" aria-hidden="true">star</span>
+                          </button>
+                        ))}
+                      </div>
+                      <textarea
+                        className="comment-edit-textarea"
+                        rows={3}
+                        maxLength={500}
+                        dir="auto"
+                        value={editText}
+                        onChange={(e) => setEditText(e.target.value)}
+                      />
+                      <div className="comment-edit-actions">
+                        <button
+                          type="button"
+                          className="comment-edit-cancel"
+                          disabled={savingEdit}
+                          onClick={() => setEditingId(null)}
+                        >
+                          {ui.cancel || "Cancel"}
+                        </button>
+                        <button
+                          type="submit"
+                          className="comment-edit-save"
+                          disabled={savingEdit}
+                        >
+                          {savingEdit ? ui.saving || "Saving…" : ui.commentSaveAction || ui.saveChanges || "Save"}
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    c.comment && (
+                      <p className="comment-text" dir="auto">
+                        {c.comment}
+                      </p>
+                    )
+                  )}
+                </div>
               </article>
             );
           })}

@@ -11,6 +11,8 @@ import {
   signUpWithEmailPassword,
   verifyOtpCode
 } from "@/lib/supabase/auth";
+import { animateOtpPop } from "@/lib/animations";
+import { AnimatedFeedback } from "@/components/shared/AnimatedFeedback";
 
 function getCooldownSeconds(attemptCount: number): number {
   if (attemptCount <= 2) return 30;
@@ -133,7 +135,10 @@ export default function VerifyCodePage() {
 
     if (clean.length > 1) {
       const next = ["", "", "", ""];
-      for (let i = 0; i < 4; i += 1) next[i] = clean[i] || "";
+      for (let i = 0; i < 4; i += 1) {
+        next[i] = clean[i] || "";
+        if (next[i]) animateOtpPop(inputsRef.current[i] || null);
+      }
       setDigits(next);
       if (next.every((d) => d.length === 1)) {
         void submitCode(next.join(""));
@@ -144,6 +149,7 @@ export default function VerifyCodePage() {
     const next = digits.slice();
     next[index] = clean;
     setDigits(next);
+    animateOtpPop(inputsRef.current[index] || null);
     if (index < 3) {
       inputsRef.current[index + 1]?.focus();
     } else if (next.every((d) => d.length === 1)) {
@@ -238,15 +244,7 @@ export default function VerifyCodePage() {
               </div>
             </div>
 
-            {feedback && (
-              <p
-                className={`auth-feedback ${feedback.type === "error" ? "is-error" : "is-success"}`}
-                role="status"
-                aria-live="polite"
-              >
-                {feedback.text}
-              </p>
-            )}
+            {feedback && <AnimatedFeedback message={feedback.text} tone={feedback.type} />}
 
             {verifying && (
               <p className="auth-verify-status" role="status" aria-live="polite">

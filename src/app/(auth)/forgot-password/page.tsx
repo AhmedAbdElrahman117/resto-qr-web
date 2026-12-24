@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useI18n } from "@/providers/I18nProvider";
 import { useAuth } from "@/providers/AuthProvider";
 import { checkEmailExists, sendOtpEmail } from "@/lib/supabase/auth";
+import { AnimatedFeedback } from "@/components/shared/AnimatedFeedback";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -93,11 +94,7 @@ export default function ForgotPasswordPage() {
               />
             </div>
 
-            {feedback && (
-              <p className="auth-feedback is-error" role="status" aria-live="polite">
-                {feedback}
-              </p>
-            )}
+            <AnimatedFeedback message={feedback} tone="error" />
 
             <button className="auth-primary-btn" type="submit" disabled={submitting}>
               {submitting && <span className="auth-btn-spinner" aria-hidden="true" />}

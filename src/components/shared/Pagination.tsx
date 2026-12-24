@@ -41,25 +41,26 @@ export function Pagination({
     <nav className={className} aria-label={ariaLabel}>
       <button
         type="button"
-        className="pagination-btn pagination-nav-btn"
+        className="directory-pagination-btn directory-pagination-prev"
         disabled={page <= 1}
+        aria-label={ui.previousPage || "Previous"}
         onClick={() => onPageChange(page - 1)}
       >
         <span className="material-symbols-outlined" aria-hidden="true">chevron_left</span>
         <span>{ui.previousPage || "Previous"}</span>
       </button>
 
-      <div className="pagination-pages">
+      <div className="directory-pagination-pages">
         {sequence.map((entry, idx) =>
           entry === "ellipsis" ? (
-            <span key={`e-${idx}`} className="pagination-ellipsis" aria-hidden="true">
+            <span key={`e-${idx}`} className="directory-pagination-ellipsis" aria-hidden="true">
               …
             </span>
           ) : (
             <button
               key={entry}
               type="button"
-              className={`pagination-btn pagination-page-btn${entry === page ? " is-active" : ""}`}
+              className={`directory-pagination-btn directory-pagination-number${entry === page ? " is-active" : ""}`}
               aria-current={entry === page ? "page" : undefined}
               onClick={() => onPageChange(entry)}
             >
@@ -71,13 +72,20 @@ export function Pagination({
 
       <button
         type="button"
-        className="pagination-btn pagination-nav-btn"
+        className="directory-pagination-btn directory-pagination-next"
         disabled={page >= totalPages}
+        aria-label={ui.nextPage || "Next"}
         onClick={() => onPageChange(page + 1)}
       >
         <span>{ui.nextPage || "Next"}</span>
         <span className="material-symbols-outlined" aria-hidden="true">chevron_right</span>
       </button>
+
+      <span className="directory-pagination-info">
+        {typeof ui.pageOfPages === "function"
+          ? ui.pageOfPages(formatNumber(page, meta.locale), formatNumber(totalPages, meta.locale))
+          : `Page ${formatNumber(page, meta.locale)} of ${formatNumber(totalPages, meta.locale)}`}
+      </span>
     </nav>
   );
 }

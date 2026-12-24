@@ -19,6 +19,7 @@ import { pruneExpiredBannerList, pruneExpiredDishList, pruneExpiredOfferList } f
 import { RestoQRAnalytics } from "@/lib/analytics";
 import { reportError, RestoQRFetchError } from "@/lib/error-reporter";
 import { formatNumber, formatRating } from "@/lib/formatters";
+import { animateListEntrance, animateMenuPageEntrance } from "@/lib/animations";
 import { getSafeHref } from "@/lib/url-safety";
 import { RestaurantStatusBadge } from "@/components/shared/RestaurantStatusBadge";
 import { FavoriteHeartButton } from "@/components/shared/FavoriteHeartButton";
@@ -73,6 +74,7 @@ export default function MenuPage() {
   const itemsSeqRef = useRef(0);
   const trackedRestaurantRef = useRef<string | null>(null);
   const initialRestoredRef = useRef(false);
+  const itemsGridRef = useRef<HTMLDivElement | null>(null);
 
   // Load persisted Grid/List layout preference
   useEffect(() => {
@@ -153,6 +155,20 @@ export default function MenuPage() {
       document.title = page.menuPageTitle(bundle.restaurant.name);
     }
   }, [bundle, page]);
+
+  // Staged Anime.js entrance once menu bundle finishes hydrating
+  useEffect(() => {
+    if (bundleStatus === "ready") {
+      animateMenuPageEntrance();
+    }
+  }, [bundleStatus, restaurantId]);
+
+  // Staggered Anime.js list entrance whenever dishes change (filter/search/sort/layout/page)
+  useEffect(() => {
+    if (bundleStatus === "ready" && itemsStatus === "ready" && displayedItems.length > 0) {
+      animateListEntrance(itemsGridRef.current);
+    }
+  }, [bundleStatus, itemsStatus, displayedItems, viewMode]);
 
   // Persist current UI state & scroll position before navigating to Dish Detail
   const persistUiState = useCallback(() => {
@@ -344,20 +360,141 @@ export default function MenuPage() {
     setCurrentPage(1);
   };
 
+  const renderDishShimmers = (count = 6) =>
+    Array.from({ length: count }).map((_, idx) =>
+      viewMode === "list" ? (
+        <div key={idx} className="menu-list-card menu-list-card-shimmer" aria-hidden="true">
+          <div className="menu-list-card-image shimmer-block" />
+          <div className="menu-list-card-body">
+            <div className="menu-list-card-header">
+              <span className="shimmer-block shimmer-line shimmer-line-list-title" />
+              <span className="shimmer-block shimmer-line shimmer-line-list-price" />
+            </div>
+            <span className="shimmer-block shimmer-line shimmer-line-list-desc" />
+            <span className="shimmer-block shimmer-line shimmer-line-list-desc is-short" />
+          </div>
+          <div className="menu-list-card-actions">
+            <span className="shimmer-block shimmer-list-btn" />
+            <span className="shimmer-block shimmer-list-btn" />
+          </div>
+        </div>
+      ) : (
+        <div key={idx} className="menu-card menu-card-shimmer" aria-hidden="true">
+          <div className="menu-card-image shimmer-block" />
+          <div className="menu-card-content">
+            <div className="menu-card-title-row">
+              <span className="shimmer-block shimmer-line shimmer-line-menu-title" />
+              <span className="shimmer-block shimmer-line shimmer-line-menu-price" />
+            </div>
+            <span className="shimmer-block shimmer-line shimmer-line-menu-desc" />
+            <span className="shimmer-block shimmer-line shimmer-line-menu-desc is-short" />
+            <div className="menu-card-actions">
+              <span className="shimmer-block shimmer-menu-btn" />
+              <span className="shimmer-block shimmer-menu-btn" />
+            </div>
+          </div>
+        </div>
+      )
+    );
+
   if (bundleStatus === "loading") {
     return (
       <main className="menu-page" id="menu-page">
         <div className="menu-main">
-          <div className="menu-items-grid" aria-busy="true">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <article key={i} className="menu-card menu-card-shimmer" aria-hidden="true">
-                <div className="menu-card-media shimmer-block" style={{ aspectRatio: "4 / 3" }} />
-                <div className="menu-card-content">
-                  <div className="shimmer-block shimmer-line shimmer-line-title" />
-                  <div className="shimmer-block shimmer-line shimmer-line-subtitle" />
+          <div className="menu-content" aria-busy="true">
+            {/* Restaurant Header Summary Shimmer */}
+            <section className="menu-restaurant-summary" aria-hidden="true">
+              <div className="menu-restaurant-image shimmer-block" />
+              <div className="menu-restaurant-copy" style={{ gap: "10px" }}>
+                <div className="menu-restaurant-title-row">
+                  <span className="shimmer-block shimmer-line" style={{ width: "220px", height: "28px" }} />
+                  <span className="shimmer-block shimmer-line" style={{ width: "74px", height: "24px", borderRadius: "999px" }} />
                 </div>
-              </article>
-            ))}
+                <div className="menu-restaurant-meta">
+                  <span className="shimmer-block shimmer-line" style={{ width: "110px", height: "16px" }} />
+                  <span className="shimmer-block shimmer-line" style={{ width: "120px", height: "16px" }} />
+                  <span className="shimmer-block shimmer-line" style={{ width: "180px", height: "16px" }} />
+                </div>
+              </div>
+              <span className="shimmer-block" style={{ width: "44px", height: "44px", borderRadius: "12px", flex: "0 0 auto" }} />
+            </section>
+
+            {/* Banner Carousel Shimmer */}
+            <section className="menu-banner-gallery" aria-hidden="true">
+              <div className="menu-banner-stage" dir="ltr">
+                <div className="menu-banner-track">
+                  <div className="menu-banner-shimmer-row">
+                    <div className="menu-banner-shimmer-side shimmer-block" />
+                    <div className="menu-banner-shimmer-main shimmer-block" />
+                    <div className="menu-banner-shimmer-side shimmer-block" />
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Menu Toolbar + Search/Sort + Dish Cards Shimmer */}
+            <section aria-hidden="true">
+              <div className="menu-toolbar">
+                <div className="menu-filter-list">
+                  {[74, 92, 116, 102, 128, 88].map((w, idx) => (
+                    <span key={idx} className="menu-filter-shimmer shimmer-block" style={{ width: `${w}px` }} />
+                  ))}
+                </div>
+                <div className="menu-view-toggle is-loading">
+                  <div className="menu-view-shimmer">
+                    <span className="menu-view-button-shimmer shimmer-block" />
+                    <span className="menu-view-button-shimmer shimmer-block" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="menu-search-sort-bar is-loading">
+                <div className="menu-search-sort-shimmer">
+                  <div className="menu-search-input-shimmer shimmer-block" />
+                  <div className="menu-sort-pills-shimmer">
+                    {[76, 72, 112, 68].map((w, idx) => (
+                      <span key={idx} className="menu-sort-pill-shimmer shimmer-block" style={{ width: `${w}px` }} />
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className={viewMode === "list" ? "menu-items-grid is-list-layout" : "menu-items-grid"}>
+                {renderDishShimmers(6)}
+              </div>
+            </section>
+
+            {/* Reviews Section Shimmer */}
+            <section className="menu-reviews-section is-loading" aria-hidden="true">
+              <div className="menu-reviews-header">
+                <div>
+                  <span className="shimmer-block shimmer-line" style={{ width: "180px", height: "26px" }} />
+                  <span className="shimmer-block shimmer-line" style={{ width: "260px", height: "14px", marginTop: "8px" }} />
+                </div>
+                <div className="menu-reviews-summary-shimmer shimmer-block" />
+              </div>
+              <div className="menu-review-form-shimmer">
+                <span className="shimmer-block shimmer-line shimmer-line-review-form-title" />
+                <span className="shimmer-block shimmer-review-stars" />
+                <span className="shimmer-block shimmer-review-textarea" />
+                <span className="shimmer-block shimmer-review-submit" />
+              </div>
+              <div className="menu-comments-list">
+                {Array.from({ length: 4 }).map((_, idx) => (
+                  <div key={idx} className="comment-card comment-card-shimmer">
+                    <div className="comment-avatar shimmer-block" />
+                    <div className="comment-card-body">
+                      <div className="comment-card-header">
+                        <span className="shimmer-block shimmer-line shimmer-line-comment-name" />
+                        <span className="shimmer-block shimmer-line shimmer-line-comment-stars" />
+                      </div>
+                      <span className="shimmer-block shimmer-line shimmer-line-comment-text" />
+                      <span className="shimmer-block shimmer-line shimmer-line-comment-text is-short" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
           </div>
         </div>
       </main>
@@ -514,7 +651,7 @@ export default function MenuPage() {
               <div className="menu-filter-list" id="menu-filter-list" role="group" aria-label={ui.filterMenuAria || "Filter menu items"}>
                 <button
                   type="button"
-                  className="menu-filter-button"
+                  className="menu-filter"
                   aria-pressed={!offersOnly && activeCategory === "all"}
                   onClick={() => {
                     setOffersOnly(false);
@@ -528,7 +665,7 @@ export default function MenuPage() {
 
                 <button
                   type="button"
-                  className="menu-filter-button"
+                  className="menu-filter"
                   aria-pressed={offersOnly}
                   onClick={() => {
                     setOffersOnly(true);
@@ -536,7 +673,7 @@ export default function MenuPage() {
                     setCurrentPage(1);
                   }}
                 >
-                  <span className="material-symbols-outlined" aria-hidden="true">local_offer</span>
+                  <span className="material-symbols-outlined" aria-hidden="true">sell</span>
                   <span>{ui.filterOffers || "Offers"}</span>
                 </button>
 
@@ -544,7 +681,7 @@ export default function MenuPage() {
                   <button
                     key={cat.id}
                     type="button"
-                    className="menu-filter-button"
+                    className="menu-filter"
                     aria-pressed={!offersOnly && activeCategory === cat.id}
                     onClick={() => {
                       setOffersOnly(false);
@@ -553,7 +690,7 @@ export default function MenuPage() {
                     }}
                   >
                     {cat.imageUrl && (
-                      <img className="menu-filter-thumb" src={cat.imageUrl} alt="" width={20} height={20} />
+                      <img className="menu-filter-image" src={cat.imageUrl} alt="" width={24} height={24} />
                     )}
                     <span dir="auto">{cat.label}</span>
                   </button>
@@ -620,7 +757,13 @@ export default function MenuPage() {
                       aria-pressed={sort === opt.id}
                       onClick={() => handleSortClick(opt.id)}
                     >
-                      <span className="material-symbols-outlined" aria-hidden="true">{opt.icon}</span>
+                      <span
+                        className="material-symbols-outlined sort-option-icon"
+                        aria-hidden="true"
+                        hidden={sort !== opt.id}
+                      >
+                        {opt.icon}
+                      </span>
                       <span>{sortLabelMap[opt.id]}</span>
                     </button>
                   ))}
@@ -643,10 +786,13 @@ export default function MenuPage() {
             </div>
 
             {itemsStatus === "error" ? (
-              <div className="restaurants-state-panel" role="alert">
-                <h3 className="restaurants-state-title">{ui.menuLoadErrorTitle}</h3>
-                <p className="restaurants-state-description">{itemsError}</p>
-                <button type="button" className="restaurants-retry-btn" onClick={() => void loadBundle(true)}>
+              <div className="restaurants-feedback-card is-error" role="alert">
+                <div className="restaurants-feedback-icon" aria-hidden="true">
+                  <span className="material-symbols-outlined">cloud_off</span>
+                </div>
+                <h3 className="restaurants-feedback-title">{ui.menuLoadErrorTitle}</h3>
+                <p className="restaurants-feedback-message">{itemsError}</p>
+                <button type="button" className="restaurants-feedback-retry" onClick={() => void loadBundle(true)}>
                   {ui.retryLabel}
                 </button>
               </div>
@@ -669,24 +815,13 @@ export default function MenuPage() {
               </section>
             ) : (
               <div
-                className={viewMode === "list" ? "menu-items-list" : "menu-items-grid"}
+                ref={itemsGridRef}
+                className={viewMode === "list" ? "menu-items-grid is-list-layout" : "menu-items-grid"}
                 id="menu-items"
                 aria-live="polite"
+                aria-busy={itemsStatus === "loading" ? "true" : undefined}
               >
-                {itemsStatus === "loading" &&
-                  Array.from({ length: 6 }).map((_, idx) => (
-                    <article
-                      key={idx}
-                      className={
-                        viewMode === "list"
-                          ? "menu-list-card menu-card-shimmer"
-                          : "menu-card menu-card-shimmer"
-                      }
-                      aria-hidden="true"
-                    >
-                      <div className="shimmer-block" style={{ width: "100%", height: "140px" }} />
-                    </article>
-                  ))}
+                {itemsStatus === "loading" && renderDishShimmers(6)}
 
                 {itemsStatus === "ready" &&
                   displayedItems.map((item) =>

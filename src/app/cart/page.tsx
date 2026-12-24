@@ -6,6 +6,7 @@ import { CART_DEFAULTS } from "@/i18n";
 import { useI18n } from "@/providers/I18nProvider";
 import { useCart } from "@/providers/CartProvider";
 import { formatCurrency, formatNumber, roundCurrency } from "@/lib/formatters";
+import { animateCartFeedback, animateCountTick } from "@/lib/animations";
 
 export default function CartPage() {
   const { ui, page, meta } = useI18n();
@@ -80,7 +81,12 @@ export default function CartPage() {
                             ? ui.decreaseQuantityAria(item.name)
                             : `Decrease ${item.name} quantity`
                         }
-                        onClick={() => setItemQuantity(item.id, item.quantity - 1)}
+                        onClick={(e) => {
+                          animateCartFeedback(e.currentTarget);
+                          const countEl = e.currentTarget.parentElement?.querySelector(".cart-quantity-value") || null;
+                          animateCountTick(countEl, "down");
+                          setItemQuantity(item.id, item.quantity - 1);
+                        }}
                       >
                         <span className="material-symbols-outlined" aria-hidden="true">remove</span>
                       </button>
@@ -94,7 +100,12 @@ export default function CartPage() {
                             ? ui.increaseQuantityAria(item.name)
                             : `Increase ${item.name} quantity`
                         }
-                        onClick={() => setItemQuantity(item.id, item.quantity + 1)}
+                        onClick={(e) => {
+                          animateCartFeedback(e.currentTarget);
+                          const countEl = e.currentTarget.parentElement?.querySelector(".cart-quantity-value") || null;
+                          animateCountTick(countEl, "up");
+                          setItemQuantity(item.id, item.quantity + 1);
+                        }}
                       >
                         <span className="material-symbols-outlined" aria-hidden="true">add</span>
                       </button>

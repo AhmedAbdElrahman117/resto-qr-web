@@ -14,6 +14,30 @@ interface BannerCarouselProps {
   onIndexChange?: (index: number) => void;
 }
 
+interface BannerSlideEntry {
+  slotKey: number;
+  index: number;
+  offset: number;
+}
+
+function buildBannerSlots(activeIndex: number, count: number, generation: number): BannerSlideEntry[] {
+  const base = generation * 10;
+  if (count >= 3) {
+    return [-2, -1, 0, 1, 2].map((offset, i) => ({
+      slotKey: base + i,
+      index: (((activeIndex + offset) % count) + count) % count,
+      offset
+    }));
+  }
+  if (count === 2) {
+    return [
+      { slotKey: base + 0, index: activeIndex, offset: 0 },
+      { slotKey: base + 1, index: 1 - activeIndex, offset: activeIndex === 0 ? 1 : -1 }
+    ];
+  }
+  return count === 1 ? [{ slotKey: base + 0, index: 0, offset: 0 }] : [];
+}
+
 export function BannerCarousel({
   banners,
   restaurantId,
@@ -23,22 +47,80 @@ export function BannerCarousel({
 }: BannerCarouselProps) {
   const router = useRouter();
   const { ui } = useI18n();
-  const [activeIndex, setActiveIndex] = useState(initialIndex);
-  const [stageWidth, setStageWidth] = useState(0);
+  const count = banners.length;
+  const normalizedInitial = count > 0 ? ((initialIndex % count) + count) % count : 0;
+
+  const [activeIndex, setActiveIndex] = useState(normalizedInitial);
+  const [slides, setSlides] = useState<BannerSlideEntry[]>(() =>
+    buildBannerSlots(normalizedInitial, count, 0)
+  );
+  const [isInstant, setIsInstant] = useState(true);
+  const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
+  const [isCompact, setIsCompact] = useState(false);
+
   const stageRef = useRef<HTMLDivElement | null>(null);
   const pointerStartXRef = useRef<number | null>(null);
+  const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const generationRef = useRef(0);
+  const activeIndexRef = useRef(normalizedInitial);
 
-  const count = banners.length;
-  const safeIndex = count > 0 ? ((activeIndex % count) + count) % count : 0;
+  const clearTimers = useCallback(() => {
+    if (settleTimerRef.current !== null) {
+      clearTimeout(settleTimerRef.current);
+      settleTimerRef.current = null;
+    }
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+  }, []);
 
+  const recenterInstant = useCallback(
+    (targetIdx: number, targetCount: number) => {
+      clearTimers();
+      generationRef.current += 1;
+      activeIndexRef.current = targetIdx;
+      setIsInstant(true);
+      setActiveIndex(targetIdx);
+      setSlides(buildBannerSlots(targetIdx, targetCount, generationRef.current));
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = requestAnimationFrame(() => {
+          setIsInstant(false);
+        });
+      });
+    },
+    [clearTimers]
+  );
+
+  const prevContextRef = useRef({ restaurantId, count });
+
+  // Reset only when restaurant/banner count changes or an external initialIndex differs from activeIndex
   useEffect(() => {
-    setActiveIndex(initialIndex);
-  }, [initialIndex, restaurantId]);
+    const safe = count > 0 ? ((initialIndex % count) + count) % count : 0;
+    const contextChanged =
+      prevContextRef.current.restaurantId !== restaurantId ||
+      prevContextRef.current.count !== count;
+    prevContextRef.current = { restaurantId, count };
+
+    if (contextChanged || safe !== activeIndexRef.current) {
+      recenterInstant(safe, count);
+    }
+  }, [count, initialIndex, recenterInstant, restaurantId]);
+
+  useEffect(() => clearTimers, [clearTimers]);
 
   useLayoutEffect(() => {
     const el = stageRef.current;
     if (!el) return;
-    const measure = () => setStageWidth(el.clientWidth);
+    const measure = () => {
+      setIsInstant(true);
+      setStageSize({ width: el.clientWidth, height: el.clientHeight });
+      setIsCompact(window.matchMedia("(max-width: 1023px)").matches);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => setIsInstant(false));
+      });
+    };
     measure();
     if (typeof ResizeObserver !== "undefined") {
       const ro = new ResizeObserver(measure);
@@ -50,24 +132,86 @@ export function BannerCarousel({
   }, [count]);
 
   const goTo = useCallback(
-    (next: number) => {
-      if (count <= 1) return;
-      const wrapped = ((next % count) + count) % count;
-      setActiveIndex(wrapped);
-      onIndexChange?.(wrapped);
+    (nextRaw: number) => {
+      if (count < 2) return;
+      const current = activeIndexRef.current;
+      const nextIndex = ((nextRaw % count) + count) % count;
+      if (nextIndex === current) return;
+
+      let delta = nextIndex - current;
+      if (Math.abs(delta) > count / 2) {
+        delta += delta > 0 ? -count : count;
+      }
+
+      activeIndexRef.current = nextIndex;
+      setActiveIndex(nextIndex);
+      onIndexChange?.(nextIndex);
+
+      if (Math.abs(delta) !== 1) {
+        recenterInstant(nextIndex, count);
+        return;
+      }
+
+      if (settleTimerRef.current !== null) {
+        clearTimeout(settleTimerRef.current);
+        settleTimerRef.current = null;
+      }
+
+      setIsInstant(false);
+
+      if (count === 2) {
+        setSlides((prev) => {
+          const targetOffsets = new Map<number, number>([
+            [nextIndex, 0],
+            [1 - nextIndex, nextIndex === 0 ? 1 : -1]
+          ]);
+          return prev.map((slide) => ({
+            ...slide,
+            offset: targetOffsets.get(slide.index) ?? slide.offset
+          }));
+        });
+      } else {
+        setSlides((prev) =>
+          prev.map((slide) => ({
+            ...slide,
+            offset: slide.offset - delta
+          }))
+        );
+      }
+
+      settleTimerRef.current = setTimeout(() => {
+        settleTimerRef.current = null;
+        recenterInstant(activeIndexRef.current, count);
+      }, 400);
     },
-    [count, onIndexChange]
+    [count, onIndexChange, recenterInstant]
   );
 
   if (count === 0) return null;
 
-  const isMobile = stageWidth > 0 && stageWidth < 768;
-  const isTablet = stageWidth >= 768 && stageWidth < 1024;
-  const centerWidth = isMobile ? stageWidth : Math.round(stageWidth * (isTablet ? 0.56 : 0.48));
-  const sideWidth = isMobile ? Math.round(stageWidth * 0.85) : Math.round(stageWidth * (isTablet ? 0.28 : 0.25));
-  const gap = isMobile ? 12 : 16;
+  const W = stageSize.width;
+  const H = stageSize.height;
+  const gap = 12;
 
-  const offsets = count === 1 ? [0] : isMobile ? [0] : [-1, 0, 1];
+  let activeW = W;
+  let sideW = W;
+  let sideH = H;
+  let activeLeft = 0;
+
+  if (!isCompact && count >= 3) {
+    const unit = (W - gap * 2) / 3.86;
+    activeW = unit * 1.86;
+    sideW = unit;
+    sideH = Math.round((H * 176) / 218);
+    activeLeft = (W - activeW) / 2;
+  } else if (!isCompact && count === 2) {
+    const unit = (W - gap) / 2.86;
+    activeW = unit * 1.86;
+    sideW = unit;
+    sideH = Math.round((H * 176) / 218);
+    const hasLeftNeighbor = slides.some((s) => s.offset < 0);
+    activeLeft = hasLeftNeighbor ? sideW + gap : 0;
+  }
 
   const handleSlideClick = (banner: MenuBanner, step: number) => {
     RestoQRAnalytics.trackBannerInteraction(banner.id, {
@@ -76,10 +220,10 @@ export function BannerCarousel({
       metadata: { step, redirectUrl: banner.redirectUrl }
     });
     if (step !== 0) {
-      goTo(safeIndex + step);
+      goTo(activeIndexRef.current + Math.sign(step));
       return;
     }
-    const url = banner.redirectUrl;
+    const url = banner.redirectUrl?.trim();
     if (!url) return;
     if (url.startsWith("#")) {
       if (url.startsWith("#menu/")) router.push(`/menu/${url.slice("#menu/".length)}`);
@@ -101,16 +245,26 @@ export function BannerCarousel({
     }
   };
 
+  const galleryClass =
+    "menu-banner-gallery" +
+    (count === 1 ? " is-single-banner" : "") +
+    (count === 2 ? " is-two-banners" : "");
+  const stageClass =
+    "menu-banner-stage" +
+    (count === 1 ? " is-single-banner" : "") +
+    (count === 2 ? " is-two-banners" : "") +
+    (isInstant ? " is-instant" : "");
+
   return (
     <section
-      className="menu-banner-gallery"
+      className={galleryClass}
       id="menu-banner-gallery"
       aria-label="Restaurant highlights"
       aria-roledescription="carousel"
     >
       <div
         ref={stageRef}
-        className="menu-banner-stage"
+        className={stageClass}
         id="menu-banner-stage"
         dir="ltr"
         onPointerDown={(e) => {
@@ -123,45 +277,48 @@ export function BannerCarousel({
           const diff = e.clientX - pointerStartXRef.current;
           pointerStartXRef.current = null;
           if (Math.abs(diff) > 36) {
-            goTo(safeIndex + (diff < 0 ? 1 : -1));
+            goTo(activeIndexRef.current + (diff < 0 ? 1 : -1));
           }
         }}
       >
         <div className="menu-banner-track" id="menu-banner-track">
-          {stageWidth > 0 &&
-            offsets.map((offset) => {
-              const slideIdx = ((safeIndex + offset) % count + count) % count;
-              const banner = banners[slideIdx];
+          {W > 0 &&
+            H > 0 &&
+            slides.map((slide) => {
+              const banner = banners[slide.index];
               if (!banner) return null;
-              const isCenter = offset === 0;
-              const width = isCenter ? centerWidth : sideWidth;
-              const centerLeft = (stageWidth - centerWidth) / 2;
-              const left = isCenter
-                ? centerLeft
-                : offset < 0
-                  ? centerLeft - gap - sideWidth
-                  : centerLeft + centerWidth + gap;
+              const isActive = slide.offset === 0;
+              const width = isActive ? activeW : sideW;
+              const height = isActive ? H : sideH;
+              const left =
+                slide.offset > 0
+                  ? activeLeft + activeW + gap + (slide.offset - 1) * (sideW + gap)
+                  : slide.offset < 0
+                    ? activeLeft - gap - sideW + (slide.offset + 1) * (sideW + gap)
+                    : activeLeft;
+              const top = (H - height) / 2;
+              const hasRedirect = Boolean(banner.redirectUrl && banner.redirectUrl.trim());
+              const isVisible = Math.abs(slide.offset) <= 1 && (isCompact ? isActive : true);
 
               return (
                 <button
-                  key={`${offset}-${banner.id}`}
+                  key={slide.slotKey}
                   type="button"
-                  className={`menu-banner-slide${isCenter ? " is-center" : " is-side"}`}
+                  className={`menu-banner-slide${isActive ? " is-active" : ""}${isActive && hasRedirect ? " is-clickable" : ""}`}
                   style={{
-                    position: "absolute",
                     left: `${left}px`,
+                    top: `${top}px`,
                     width: `${width}px`,
-                    top: "50%",
-                    transform: `translateY(-50%) scale(${isCenter ? 1 : 0.92})`,
-                    opacity: isCenter ? 1 : 0.62,
-                    transition: "all 320ms cubic-bezier(0.16, 1, 0.3, 1)"
+                    height: `${height}px`
                   }}
+                  tabIndex={isVisible && (!isActive || hasRedirect) ? 0 : -1}
+                  aria-hidden={!isVisible}
                   aria-label={
                     typeof ui.menuPhotoAria === "function"
-                      ? ui.menuPhotoAria(slideIdx + 1, count, banner.imageAlt)
-                      : `Photo ${slideIdx + 1} of ${count}`
+                      ? ui.menuPhotoAria(slide.index + 1, count, banner.imageAlt)
+                      : `Photo ${slide.index + 1} of ${count}`
                   }
-                  onClick={() => handleSlideClick(banner, offset)}
+                  onClick={() => handleSlideClick(banner, slide.offset)}
                 >
                   <img src={banner.imageUrl} alt={banner.imageAlt} />
                 </button>
@@ -175,7 +332,7 @@ export function BannerCarousel({
               className="menu-banner-arrow menu-banner-arrow-previous"
               type="button"
               aria-label="Show previous restaurant photo"
-              onClick={() => goTo(safeIndex - 1)}
+              onClick={() => goTo(activeIndexRef.current - 1)}
             >
               <span className="material-symbols-outlined" aria-hidden="true">chevron_left</span>
             </button>
@@ -183,7 +340,7 @@ export function BannerCarousel({
               className="menu-banner-arrow menu-banner-arrow-next"
               type="button"
               aria-label="Show next restaurant photo"
-              onClick={() => goTo(safeIndex + 1)}
+              onClick={() => goTo(activeIndexRef.current + 1)}
             >
               <span className="material-symbols-outlined" aria-hidden="true">chevron_right</span>
             </button>
@@ -202,8 +359,8 @@ export function BannerCarousel({
             <button
               key={banner.id}
               type="button"
-              className="menu-banner-dot"
-              aria-pressed={idx === safeIndex}
+              className="menu-banner-indicator"
+              aria-current={idx === activeIndex ? "true" : undefined}
               aria-label={
                 typeof ui.showPhotoAria === "function"
                   ? ui.showPhotoAria(idx + 1, banner.imageAlt)

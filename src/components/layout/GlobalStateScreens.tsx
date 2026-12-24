@@ -1,13 +1,17 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useAppState } from "@/providers/AppStateProvider";
 import { useI18n } from "@/providers/I18nProvider";
+import { animateStateContent } from "@/lib/animations";
 import { LottieLoader } from "@/components/layout/LottieLoader";
 
 export function GlobalStateScreens() {
   const { loadingMessage, errorState, isMaintenance } = useAppState();
   const { ui } = useI18n();
+  const loadingRef = useRef<HTMLElement | null>(null);
+  const errorRef = useRef<HTMLElement | null>(null);
+  const maintenanceRef = useRef<HTMLElement | null>(null);
 
   const isAnyActive = Boolean(loadingMessage || errorState || isMaintenance);
 
@@ -18,9 +22,22 @@ export function GlobalStateScreens() {
     };
   }, [isAnyActive]);
 
+  useEffect(() => {
+    if (loadingMessage) animateStateContent(loadingRef.current);
+  }, [loadingMessage]);
+
+  useEffect(() => {
+    if (errorState) animateStateContent(errorRef.current);
+  }, [errorState]);
+
+  useEffect(() => {
+    if (isMaintenance) animateStateContent(maintenanceRef.current);
+  }, [isMaintenance]);
+
   return (
     <>
       <main
+        ref={loadingRef}
         className="global-state-screen loading-screen"
         id="loading-screen"
         role="status"
@@ -36,6 +53,7 @@ export function GlobalStateScreens() {
       </main>
 
       <main
+        ref={errorRef}
         className="global-state-screen"
         id="error-screen"
         role="alert"
@@ -63,6 +81,7 @@ export function GlobalStateScreens() {
       </main>
 
       <main
+        ref={maintenanceRef}
         className="global-state-screen"
         id="maintenance-screen"
         role="status"
