@@ -361,7 +361,7 @@ const bundle: LocaleBundle = {
     verifyCodeBtn: "コードを確認",
     didntReceiveCode: "コードが届きませんか？",
     resendCodeBtn: "コードを再送",
-    resendCodeIn: (seconds: string | number) => `${formatNumber(seconds)}秒後に再送`,
+    resendCodeIn: (seconds: string | number) => `${seconds}秒後に再送`,
     resetTitle: "新しいパスワードを設定",
     resetSubtitle: "新しいパスワードを入力し、確認用にもう一度入力してください。",
     newPasswordLabel: "新しいパスワード",

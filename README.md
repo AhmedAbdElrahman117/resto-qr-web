@@ -4,16 +4,16 @@
 
 **Every Local Menu, Easy to Browse.**
 
-A fast, zero-bundler, multi-language restaurant discovery & digital QR menu web application engineered with **Vanilla ES6+ JavaScript**, **Supabase (PostgreSQL RPCs, Auth & Edge Functions)**, a **Custom CSS Design System**, **Self-Hosted Anime.js v4 & Lottie Web**, **Defense-in-Depth Security**, and **Sharp**.
+A fast, full-featured, multi-language restaurant discovery & digital QR menu web application built with **Next.js 15 (App Router)**, **React 19**, **TypeScript (Strict)**, **Tailwind CSS v4**, **Supabase (PostgreSQL RPCs, Auth & Edge Functions)**, **Anime.js v4**, **Lottie Light**, and **Defense-in-Depth Security**.
 
-[![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](#)
-[![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)](#)
-[![JavaScript](https://img.shields.io/badge/JavaScript_ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](#)
-[![Security](https://img.shields.io/badge/Security-Hardened_CSP_%2B_RLS-dc2626?style=for-the-badge)](#️-security--defense-in-depth)
+[![Next.js](https://img.shields.io/badge/Next.js_15-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](#)
+[![React](https://img.shields.io/badge/React_19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](#)
+[![TypeScript](https://img.shields.io/badge/TypeScript_5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](#)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](#)
 [![Supabase](https://img.shields.io/badge/Supabase_v2-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](#)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL_RPCs-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](#)
-[![Node.js](https://img.shields.io/badge/Node.js_18+-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](#)
-[![Sharp](https://img.shields.io/badge/Sharp_WebP-99CC00?style=for-the-badge&logo=sharp&logoColor=black)](#)
+[![Security](https://img.shields.io/badge/Security-Hardened_CSP_%2B_RLS-dc2626?style=for-the-badge)](#️-security--defense-in-depth)
+[![Sharp](https://img.shields.io/badge/next%2Fimage_Sharp-99CC00?style=for-the-badge&logo=sharp&logoColor=black)](#)
 
 [✨ Features](#-core-features) • [🛡️ Security](#️-security--defense-in-depth) • [🧰 Tech Stack](#-tech-stack-libraries--tools) • [🏗️ Architecture](#️-system-architecture) • [⚡ Deep Dives](#-advanced-engineering-techniques) • [📸 Screenshots](#-screenshots) • [🚀 Getting Started](#-getting-started)
 
@@ -25,30 +25,15 @@ A fast, zero-bundler, multi-language restaurant discovery & digital QR menu web 
 
 | Area | Highlights |
 | :--- | :--- |
-| **🏠 Discovery & Directory** | Featured top-rated restaurants on Home, full searchable & sortable restaurant directory, live **Open / Closed** badges, ratings, and direct Google Maps links. |
-| **📖 Interactive Restaurant Menus** | Category pills, dedicated **Offers** filter with real total original vs. offer pricing, diagonal **red corner discount ribbons**, promotional banner carousel with spring dots, **Grid & List** view modes (persisted per user), dish detail pages, and timed discounts. |
-| **🎨 Per-Restaurant Custom Themes** | Restaurants can define custom brand palettes (`menu.theme`) that dynamically skin the menu & dish detail pages while preserving Light/Dark mode contrast, golden stars, and red favorite hearts. |
-| **⭐ Ratings & Reviews** | 5-star interactive rating picker, live review composer, edit/delete for your own reviews, owner-first sorting from PostgreSQL, privacy-scoped customer phone storage, and automatic draft preservation when prompted to log in. |
-| **❤️ Synced Favorites & 🛒 Order Cart** | Save favorite restaurants and dishes synced to Supabase for logged-in accounts; plan orders with a multi-item cart, live discount calculations, and quantity controls. |
-| **🔐 Full Authentication Suite** | Email/Password (8+ char minimum), two-step **Google OAuth** profile completion, Guest browsing mode with account-gated reviews & favorites, hardened Forgot/Reset Password with hashed 4-digit OTP + single-use reset tokens, and full Profile & Account Deletion management. |
-| **🛡️ Defense-in-Depth Security** | Audited against the **Top 20 Web Threats (2024–2026)**: strict `script-src 'self'` CSP, zero third-party script CDNs, column-level PII isolation, atomic OTP brute-force lockout, DNS-verified SSRF protection, and full production security headers (`firebase.json`). |
-| **🌍 7 Languages + Native RTL** | Instant switching between **English, العربية (RTL), Deutsch, Español, Français, 日本語, and 中文** with localized formatting and Western numerals (`ar-EG-u-nu-latn`). |
-| **📱 Responsive & Animated UI** | Tailored Desktop, Tablet, and Mobile layouts, Lottie loading indicator, shimmer skeleton loaders, Anime.js micro-interactions, and a sliding active navigation indicator. |
-
----
-
-## 🧰 Tech Stack, Languages, Libraries & Tools
-
-| Category | Technologies & Versions | Role in RestoQR |
-| :--- | :--- | :--- |
-| **Frontend Languages** | **HTML5**, **CSS3** (Custom Properties, Logical Properties, Grid/Flexbox), **JavaScript (ES6+)** | Zero-bundler Single-Page Application (`index.html` + modular `js/*.js`) with hash routing and instant load times. |
-| **Styling & Design System** | **Custom CSS Design System** (`css/main.css`) | Light & Dark theme tokens, custom per-restaurant menu theming, red discount ribbons, responsive breakpoints, and full RTL mirroring (zero runtime CSS-in-JS or CDN compilers). |
-| **Backend & Database** | **Supabase JS SDK `v2.120.0`** (self-hosted), **PostgreSQL** (RPCs, Indexes, RLS, Column-Level Grants), **Supabase Auth**, **Supabase Edge Functions** (Deno/TS) | Single-call menu bundling (`get_restaurant_details`), paginated search/sort, Email & Google OAuth, and hardened serverless OTP/password/account endpoints. |
-| **Motion & Loading** | **Anime.js `v4.3.6`** (self-hosted), **Lottie Light `v5.13.0`** (self-hosted) | Spring-eased UI transitions, sliding nav bar, heart pop physics, modal animations, and expression-free SVG vector loading screen (`assets/restoqr_loading.json`). |
-| **Security & Headers** | **Strict CSP (`script-src 'self'`)**, **`firebase.json`**, **`server.mjs`**, **`SECURITY_PLAN.md`** | Zero third-party script execution, HSTS, clickjacking protection (`DENY` + `frame-ancestors 'none'`), COOP/CORP isolation, DNS-verified SSRF & path-traversal defenses. |
-| **Typography & Icons** | **Google Fonts** (`Red Hat Text`, `Instrument Sans`, `Red Hat Mono`, `Cairo`) + **Material Symbols Outlined** | Expressive headings, clean UI copy, tabular monospace pricing/OTP digits, crisp Arabic typography, and vector icons. |
-| **Image Pipeline & Tooling** | **Node.js `v18+`** (ESM HTTP server `server.mjs`), **Sharp `^0.35.6`**, **`scripts/optimize-images.mjs`** | On-the-fly WebP resizing with SSRF protection & 1-hour LRU/TTL cache in dev, plus static pre-build WebP optimization for Firebase Hosting / GitHub Pages. |
-| **Browser Platform APIs** | `Fetch API`, `AbortController`, `localStorage`, `sessionStorage`, `Intl.NumberFormat`, `Intl.DateTimeFormat`, `<dialog>` | Request cancellation, 2-tier caching, draft/route persistence, locale-aware numbers/timezones, and accessible native modals. |
+| **🏠 Discovery & Directory** | Featured top-rated restaurants on Home (`/`), full searchable & sortable restaurant directory (`/restaurants`), live **Open / Closed** badges synced to server time, ratings, and direct Google Maps links. |
+| **📖 Interactive Restaurant Menus** | Clean App Router URLs (`/menu/[restaurantId]`, `/dish/[restaurantId]/[itemId]`) with automatic **legacy `#menu/<uuid>` QR redirect bridge**, category pills, dedicated **Offers** filter with real total original vs. offer pricing, diagonal **red corner discount ribbons**, swipeable banner carousel, persisted **Grid & List** views, and timed discounts. |
+| **🎨 Per-Restaurant Custom Themes** | Restaurants can define custom brand palettes (`menu.theme` with Flutter `#AARRGGBB` support and dynamic Google Fonts) scoped via Tailwind v4 `@theme inline` tokens—preserving Light/Dark contrast, golden stars, and crimson favorite hearts. |
+| **⭐ Ratings & Reviews** | 5-star interactive rating picker, live review composer, edit/delete for your own reviews, owner-first sorting from PostgreSQL, privacy-scoped customer `user_phone` storage, and automatic draft preservation when prompted to log in. |
+| **❤️ Synced Favorites & 🛒 Order Cart** | Save favorite restaurants and dishes (`/favorites`) synced to Supabase for logged-in accounts; plan orders (`/cart`) with live tax calculation, inline quantity steppers, cross-tab sync, and accessible native `<dialog>` confirmations. |
+| **🔐 Full Authentication Suite** | 8 dedicated App Router auth flows (`/(auth)/*`): Email/Password (8+ char min), two-step **Google OAuth** profile completion guardrail, Guest browsing mode with shared account-gating modal, hardened Forgot/Reset Password with hashed 4-digit OTP auto-submit & single-use reset tokens, and full `/profile` & account deletion management. |
+| **🛡️ Defense-in-Depth Security** | Audited against the **Top 20 Web Threats (2024–2026)**: strict CSP, `next.config.ts` production security headers (`HSTS`, `X-Frame-Options: DENY`, `COOP`, `CORP`, `Permissions-Policy`), zero external JS CDNs, column-level PII isolation, atomic OTP brute-force lockout, and SSRF-locked `next/image`. |
+| **🌍 7 Languages + Native RTL** | Lazy-loaded, compile-time type-checked locale bundles for **English, العربية (RTL), Deutsch, Español, Français, 日本語, and 中文** with instant switching and Western numerals (`ar-EG-u-nu-latn`). |
+| **📱 Responsive & Animated UI** | Tailored Desktop, Tablet, and Mobile layouts, lifecycle-safe `lottie_light` loading screen, shimmer skeleton loaders, Anime.js v4 micro-interactions, and a sliding active navigation indicator. |
 
 ---
 
@@ -58,10 +43,24 @@ RestoQR Web was audited and hardened against the **Top 20 Website Security Threa
 
 | Layer | Implemented Protections |
 | :--- | :--- |
-| **🔑 Auth & Password Reset** | Single-use 64-hex `reset_token` (SHA-256 hashed, `10 min` TTL, atomic `consume_reset_token`, kept in memory only); CSPRNG 4-digit OTPs (`crypto.getRandomValues`) stored as salted SHA-256 hashes; atomic row-locked **5-attempt lockout** (`verify_otp_attempt`); `20s` cooldown + `5/hr` send cap; `8–72` char password enforcement across all 7 languages. |
+| **🔑 Auth & Password Reset** | Single-use 64-hex `reset_token` (SHA-256 hashed, `10 min` TTL, atomic `consume_reset_token`, kept strictly in memory); CSPRNG 4-digit OTPs (`crypto.getRandomValues`) stored as salted SHA-256 hashes; atomic row-locked **5-attempt lockout** (`verify_otp_attempt`); `20s` cooldown + `5/hr` send cap; `8–72` char password enforcement across all 7 languages. |
 | **🗄️ Database, RLS & Privacy** | RLS enabled on **100% of `public` tables (17/17)**; revoked `get_user_by_email` from `anon`/`authenticated` (replaced with minimal `get_account_providers`); column-level `SELECT` on `public.comments` hiding `guest_id` and `user_phone` from public reads; `user_phone` scoped privately to comment authors & restaurant owners; server-side review rate limit (`5/hr`) and `CHECK` constraints. |
-| **🧩 Supply Chain & XSS** | Zero third-party JS CDNs (removed `cdn.tailwindcss.com` and external script CDNs); pinned vendor libraries self-hosted under `js/vendor/` (`anime.umd.min.js`, expression-free `lottie_light.min.js`, `supabase.umd.js`); zero `innerHTML`/`eval` sinks; strict `Content-Security-Policy` with `script-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`. |
-| **🌐 Server, SSRF & Headers** | DNS-verified HTTPS-only host allowlist on `/api/image` blocking all private/loopback/link-local/IPv6-mapped IPs, `redirect: "error"`, `image/*` check, `8 MB` & `40M`-pixel Sharp decompression-bomb limits; strict static file allowlist blocking dotfiles/traversal; production `firebase.json` + `server.mjs` headers (`HSTS`, `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `COOP`, `CORP`, `nosniff`, `Permissions-Policy`). |
+| **🧩 Supply Chain & XSS** | Zero third-party JS CDNs (all runtime libraries installed & bundled via pinned npm packages); expression-free `lottie_light`; zero `dangerouslySetInnerHTML`/`eval` sinks; `getSafeHref` protocol allowlist; zero-inline blocking `/head-init.js` bootstrap; strict `Content-Security-Policy` in `next.config.ts`. |
+| **🌐 Headers & Image SSRF Lock** | `next.config.ts` enforces `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `COOP`, `CORP`, `Referrer-Policy`, and `Permissions-Policy`; `next/image` `remotePatterns` strictly allowlists `https://kmzvxuzparxejoiawtoy.supabase.co` only. |
+
+---
+
+## 🧰 Tech Stack, Languages, Libraries & Tools
+
+| Category | Technologies & Versions | Role in RestoQR |
+| :--- | :--- | :--- |
+| **Framework & Runtime** | **Next.js `15.5`** (App Router, Turbopack), **React `19.1`**, **Node.js `18+`** | Hybrid App Router architecture (16 routes), dynamic `/menu/[restaurantId]` & `/dish/[restaurantId]/[itemId]` deep-linking, and built-in Sharp image optimization. |
+| **Language & Quality Gates** | **TypeScript `5.8`** (`strict`, `noUnusedLocals`, `noUnusedParameters`, `noUncheckedIndexedAccess`), **ESLint `9`** (`eslint-config-next`), **Knip `5`** | End-to-end type safety across Supabase RPC contracts, 7 locale bundles, and automated zero-dead-code enforcement (`npm run audit:deadcode`). |
+| **Styling & Design System** | **Tailwind CSS `v4.1`** (`@tailwindcss/postcss`) + **CSS Custom Properties** (`src/app/globals.css`, `src/styles/design-system.css`) | `@theme inline` token binding for Light/Dark modes, dynamic per-restaurant menu theming, red discount ribbons, responsive breakpoints, and full RTL mirroring. |
+| **Backend & Database** | **Supabase JS SDK `2.120.0`**, **PostgreSQL** (RPCs, Indexes, RLS, Column-Level Grants), **Supabase Auth**, **Supabase Edge Functions** (Deno/TS) | Single-call menu bundling (`get_restaurant_details`), paginated search/sort, Email & Google OAuth, and hardened serverless OTP/password/account endpoints. |
+| **Motion & Loading** | **Anime.js `4.3.6`**, **Lottie Web `5.13.0`** (`lottie_light`) | Spring-eased UI transitions, heart pop physics, dialog animations, and lifecycle-safe SVG vector loading (`public/assets/restoqr_loading.json`). |
+| **Typography & Icons** | **`next/font/google`** (`Red Hat Text`, `Instrument Sans`, `Red Hat Mono`, `Cairo`) + **Material Symbols Outlined** | Build-time self-hosted Google Fonts (zero FOUT/CLS), tabular monospace pricing/OTP digits, crisp Arabic typography, and vector icons. |
+| **Images & Hosting** | **`next/image`** + **Sharp `^0.35.6`**, **`next.config.ts`** security headers | Automatic AVIF/WebP image optimization, SSRF-locked remote patterns, and production-ready deployment on **Vercel** or **Firebase App Hosting**. |
 
 ---
 
@@ -69,16 +68,17 @@ RestoQR Web was audited and hardened against the **Top 20 Website Security Threa
 
 ```mermaid
 flowchart LR
-    UI["Browser SPA (index.html + js/*.js)"] --> Cache["2-Tier Cache (Memory Map + localStorage TTL)"]
+    UI["Next.js 15 App Router (src/app + React 19)"] --> Providers["Context Providers (I18n, Theme, Auth, Cart, Favorites)"]
+    Providers --> Cache["2-Tier Cache (Memory Map + localStorage TTL)"]
     Cache -->|Cache Hit| UI
-    Cache -->|Cache Miss| Client["Supabase Client (js/supabase-client.js)"]
-    Client -->|"Single RPC: get_restaurant_details"| PG[("PostgreSQL + Indexes")]
-    Client -->|"Paginated Search & Sort"| PG
-    Client -->|"Email / Google OAuth"| Auth["Supabase Auth"]
-    Client -->|"OTP & Account Ops"| Edge["Supabase Edge Functions"]
-    UI -->|"Batched Events"| Analytics["Smart Analytics (js/analytics.js)"]
+    Cache -->|Cache Miss| Supa["Typed Supabase Services (src/lib/supabase/*)"]
+    Supa -->|"Single RPC: get_restaurant_details"| PG[("PostgreSQL + RLS + Indexes")]
+    Supa -->|"Paginated Search & Sort"| PG
+    Supa -->|"Email / Google OAuth"| Auth["Supabase Auth"]
+    Supa -->|"Hardened OTP & Account Ops"| Edge["Supabase Edge Functions"]
+    UI -->|"Batched Events + Pre-Sync Cancel"| Analytics["Smart Analytics (src/lib/analytics.ts)"]
     Analytics --> PG
-    UI -->|"Dev / Static Build"| Sharp["Sharp WebP Pipeline (server.mjs / optimize-images.mjs)"]
+    UI -->|"AVIF / WebP"| NextImg["next/image (Sharp + SSRF Allowlist)"]
 ```
 
 ---
@@ -92,45 +92,40 @@ Click any section below to inspect how each subsystem is engineered under the ho
 
 <br>
 
-- **Debounced Server-Side Queries**: Both the Restaurant Directory (`js/directory.js`) and Restaurant Menu (`js/menu.js`) debounce user keystrokes (`600ms`) before querying Supabase, avoiding redundant network traffic while typing.
-- **In-Flight Request Cancellation (`AbortController`)**: Every new search, category switch, sort change, or page turn aborts the previous in-flight `fetch` request across dedicated controllers (`directoryAbortController`, `menuAbortController`, `menuBundleAbortController`, `menuBannersAbortController`, `menuCommentsAbortController`).
-- **Race-Condition Immunity**: Monotonic request-sequence guards ensure that even if an older response resolves late, it can never overwrite fresher UI state.
-- **Persistent Layout Preferences**: Grid/List layout choices are persisted in `localStorage` (`RestoQRLayoutPrefs`) and applied before paint without layout flicker.
+- **Debounced Server-Side Queries (`useDebouncedValue`)**: Both `/restaurants` and `/menu/[restaurantId]` debounce keystrokes (`600ms`) before querying Supabase, avoiding redundant network traffic while typing.
+- **In-Flight Request Cancellation (`AbortController`)**: Every new search, category switch, sort change, or page turn aborts the previous in-flight `fetch` inside React `useEffect` cleanup.
+- **Race-Condition Immunity**: Monotonic sequence refs (`reqSeqRef` / `itemsSeqRef`) guarantee stale responses can never overwrite fresher UI state.
+- **Persistent Layout Preferences**: Grid/List layout choices are persisted in `localStorage` (`restoqr_menu_layout`) via `RestoQRLayoutPrefs`.
 
 </details>
 
 <details>
-<summary><strong>⚡ 2. Data Fetching, Single-RPC Bundling & 2-Tier Caching</strong> — <code>get_restaurant_details</code>, tiered TTLs, error envelopes</summary>
+<summary><strong>⚡ 2. Data Fetching, Single-RPC Bundling & 2-Tier Caching</strong> — <code>get_restaurant_details</code>, tiered TTLs, deep-link hydration</summary>
 
 <br>
 
-- **Single-Round-Trip Menu Hydration**: Opening a restaurant calls a single PostgreSQL RPC (`get_restaurant_details`) that returns restaurant metadata, `opens_at`/`closes_at`/`is_open_now`, `server_now`, custom `menu.theme`, categories, active banners, offers, initial menu items, and reviews (with the logged-in user's review prioritized first) in one network hop.
-- **Structured Error Envelope**: RPC responses follow a standardized `{ ok: true, data }` / `{ ok: false, error }` contract wired into `js/error-reporter.js` (Sentry-ready) with graceful UI fallbacks.
-- **2-Tier TTL Cache (`js/cache.js`)**:
-  - **L1 In-Memory `Map`** for zero-parse instant reads during SPA navigation.
-  - **L2 `localStorage`** persistence across reloads with safe fallback in private browsing / quota limits.
-  - **Smart Tiered TTLs**:
-    - `1 minute` — Menu items & offer prices (high freshness).
-    - `10 minutes` — Restaurant details, categories, banners, and reviews.
-    - `30 minutes` — Featured restaurants on the Home page.
-  - **Targeted Prefix Invalidation**: Mutations (posting, editing, or deleting a review) invalidate only the affected keys via `invalidatePrefix(...)`.
+- **Single-Round-Trip Menu Hydration**: Opening `/menu/[restaurantId]` calls `public.get_restaurant_details` to fetch restaurant metadata, `opens_at`/`closes_at`/`is_open_now`, `server_now`, custom `menu.theme`, categories, active banners, offers (with real original item sums), menu items, and owner-first reviews in one network hop.
+- **Direct Deep-Link Support**: Opening `/dish/[restaurantId]/[itemId]` directly via URL hydrates the restaurant bundle, locates the dish or offer across all categories, and applies the restaurant's custom theme automatically.
+- **Legacy Printed QR Bridge (`HashRedirectBridge`)**: Existing printed QR codes pointing to `#menu/<uuid>` or `#dish/<rid>/<iid>` transparently redirect to `/menu/<uuid>` and `/dish/<rid>/<iid>`.
+- **2-Tier TTL Cache (`src/lib/cache.ts`)**:
+  - **L1 In-Memory `Map`** + **L2 `localStorage`** (with LRU quota eviction and 100% preserved legacy storage keys).
+  - **Smart Tiered TTLs**: `1m` items/offers, `10m` details/categories/banners/comments, `30m` Home featured restaurants, plus targeted invalidation on comment mutations.
 
 </details>
 
 <details>
-<summary><strong>🔐 3. Authentication, OTP Cooldowns & Account Protection</strong> — Two-step OAuth, progressive rate-limiting, draft preservation</summary>
+<summary><strong>🔐 3. Authentication, Hardened OTP & Account Guardrails</strong> — Single-use reset tokens, progressive cooldowns, draft preservation</summary>
 
 <br>
 
 - **Three Session States**: Full Customer Account, Guest Mode (`isGuest`), and Logged Out.
-- **Shared Account-Gating Modal (`openAccountLoginDialog`)**: Attempting to **post a review** or **favorite a restaurant/dish** while logged out or browsing as a guest opens a unified, localized login dialog (`#review-login-dialog`) that adapts its icon (`rate_review` vs `favorite`) and copy to the trigger.
-- **Seamless Return & Draft Preservation**:
-  - Redirecting to `#login` saves the exact return route (`saveAuthReturnRoute`).
-  - If triggered from the review composer, the user's star rating and typed comment are preserved in `sessionStorage` (`savePendingReviewDraft`) and automatically restored after sign-in.
-- **Two-Step Google OAuth**: New Google sign-ins missing a phone number are automatically routed to `#complete-profile` to finish onboarding cleanly.
-- **Auto-Submitting 4-Digit OTP + Progressive Cooldowns**:
-  - Entering or pasting the 4th OTP digit automatically triggers verification via Supabase Edge Functions (`send-otp-email`, `verify-otp-code`, `change-password`).
-  - Resending enforces progressive cooldown tiers (`30s → 30s → 60s → 60s → 120s → 180s`) with live countdown UI.
+- **Route Guardrails (`AuthProvider`)**:
+  - Forces `/complete-profile` if a Google OAuth session lacks a `public.users` row.
+  - Redirects guests/logged-out visitors from `/profile` to `/login` while preserving return route.
+- **Shared Account-Gating Modal (`AppDialogs`)**: Attempting to **post a review** or **favorite a restaurant/dish** while logged out or browsing as a guest opens a unified, localized native `<dialog>` that adapts its icon (`rate_review` vs `favorite`) and copy, preserves review drafts in `sessionStorage`, and returns cleanly after sign-in.
+- **Hardened 4-Digit OTP + Single-Use Reset Token**:
+  - Auto-submits on 4th digit / paste, enforces atomic 5-attempt lockout on the server, and stores the single-use 64-hex `reset_token` strictly in an in-memory `Map`.
+  - Progressive resend cooldown UI (`30s → 30s → 60s → 60s → 120s → 180s`).
 
 </details>
 
@@ -139,24 +134,25 @@ Click any section below to inspect how each subsystem is engineered under the ho
 
 <br>
 
-- **Server Clock Skew Synchronization (`syncServerClock`)**: Every bundle response includes PostgreSQL's `server_now`, letting the client calculate `serverOffsetMs` so countdowns and expirations never drift due to wrong device clocks.
+- **Server Clock Sync (`src/lib/supabase/clock.ts`)**: Synchronizes `serverTimeOffsetMs` from PostgreSQL's `server_now` so timers never drift on misconfigured devices.
 - **4-Layer Live Expiry**:
-  1. **Database-level filtering** in SQL RPCs.
-  2. **Client-side hydration pruning** (`pruneExpiredOfferList`, `pruneExpiredDishList`, `pruneExpiredBannerList`).
-  3. **Exact event-driven `setTimeout` scheduling** for the next upcoming expiration timestamp (zero `setInterval` polling).
-  4. **Visibility-change reconciliation** when the user returns to a backgrounded browser tab.
-- **Live Open / Closed Transitions**: `getNextRestaurantHoursTransitionMs()` schedules exact transitions at `opens_at` and `closes_at` (including overnight schedules) and updates status badges live across Home, Directory, and Menu pages.
+  1. SQL RPC filtering.
+  2. Client hydration pruning (`pruneExpiredBannerList`, `pruneExpiredOfferList`, `pruneExpiredDishList`).
+  3. Exact single `setTimeout` scheduled for the next upcoming expiration (zero `setInterval` polling).
+  4. `visibilitychange` reconciliation when returning to a backgrounded tab.
+- **Live Open / Closed Badges (`RestaurantStatusBadge`)**: Schedules exact transitions at `opens_at` / `closes_at` (including overnight hours) across Home, Directory, and Menu.
 
 </details>
 
 <details>
-<summary><strong>🎨 5. Dynamic Per-Restaurant Theming & Motion System</strong> — CSS custom properties, Anime.js v4, Lottie Web</summary>
+<summary><strong>🎨 5. Dynamic Per-Restaurant Theming & Motion System</strong> — Tailwind v4 <code>@theme inline</code>, Anime.js v4, Lottie Light</summary>
 
 <br>
 
-- **Scoped Theme Injection (`js/theme.js`)**: Applying a restaurant's `menu.theme` overrides CSS custom properties (`--brand`, `--brand-strong`, surfaces, accents) on menu & dish detail routes, and cleanly resets on route leave—including on cached fast-path re-entry.
-- **Intentional Semantic Invariants**: Favorite hearts always remain crimson (`var(--heart-active)`) and rating stars remain golden regardless of custom restaurant themes.
-- **Micro-Interactions (`js/animations.js`)**: Powered by **Anime.js v4.3.6** with spring-eased sliding header navigation indicators, banner dot animations, favorite heart pop physics, primary-color hover glow borders, and full `prefers-reduced-motion` support.
+- **Scoped Theme Injection (`ThemeProvider`)**: Parses Flutter `#AARRGGBB` / `#RRGGBB` colors, dynamically loads custom Google Fonts, and injects scoped CSS variables onto `<main data-menu-themed="true">` so Tailwind utilities (`bg-brand`, `text-brand-strong`, etc.) inherit the restaurant's identity automatically and reset cleanly on route leave.
+- **Semantic Invariants**: Favorite hearts remain crimson, rating stars remain golden, and diagonal red corner discount ribbons (`DiscountRibbon`) stay high-contrast regardless of custom restaurant themes.
+- **Zero-FOUC Bootstrap (`public/head-init.js`)**: Applies saved Light/Dark theme and `lang`/`dir` before first paint with zero inline script execution.
+- **Lifecycle-Safe `LottieLoader`**: Uses `lottie_light` + `structuredClone`, calls `resize()` + `goToAndPlay(0, true)` when shown, `pause()` when hidden, and `destroy()` on unmount.
 
 </details>
 
@@ -165,28 +161,18 @@ Click any section below to inspect how each subsystem is engineered under the ho
 
 <br>
 
-- **Session Batching (`js/analytics.js`)**: Aggregates menu views, item views, favorite counts (`favorite_restaurant_counts`, `favorite_item_counts`), and cart interactions before syncing to Supabase.
-- **Pre-Sync Cancellation**: If a diner taps favorite and immediately unfavorites—or adds an item to the cart and removes it before the batch flushes—`cancelRestaurantFavorite`, `cancelDishFavorite`, `cancelItemAddToCart`, and `cancelOfferAddToCart` cancel the pending event cleanly so restaurant owners get accurate, noise-free metrics.
+- **Session Batching (`src/lib/analytics.ts`)**: Aggregates views, favorites, and cart events across `localStorage` with `navigator.locks` multi-tab safety, `50 KB` keepalive payload guard, bot/prerender filtering, and idempotent `batch_id` rollback on network error.
+- **Pre-Sync Cancellation**: Toggling a favorite off or removing a cart item before the batch flushes cleanly cancels the pending event (`cancelRestaurantFavorite`, `cancelDishFavorite`, `cancelItemAddToCart`, `cancelOfferAddToCart`, `cancelCartRemoval`).
 
 </details>
 
 <details>
-<summary><strong>🌍 7. Internationalization (7 Languages + Native RTL)</strong> — Instant switching, logical CSS, Western numerals</summary>
+<summary><strong>🌍 7. Lazy-Loaded Internationalization (7 Languages + Native RTL)</strong> — Compile-time checked locales, Western numerals</summary>
 
 <br>
 
-- **7 Full Locales (`js/i18n.js`)**: English (`en`), Arabic (`ar`), German (`de`), Spanish (`es`), French (`fr`), Japanese (`ja`), and Chinese (`zh`).
-- **True RTL Architecture**: Switching to Arabic flips `document.documentElement.dir = "rtl"`, mirrors directional icons/arrows, applies `dir="auto"` on user-generated content and inputs, and formats numbers with Western digits (`ar-EG-u-nu-latn`) for consistent pricing and ratings.
-
-</details>
-
-<details>
-<summary><strong>🖼️ 8. Image Optimization Pipeline</strong> — SSRF-safe Sharp proxy + static WebP builder</summary>
-
-<br>
-
-- **Local Dev Server (`server.mjs`)**: Serves the app on port `5500` with full security headers, a strict static file allowlist, and an SSRF-hardened `/api/image` Sharp WebP proxy (HTTPS-only allowlisted host, DNS resolution private-IP rejection, `redirect: "error"`, `8 MB` / `40M`-pixel caps, and 150-entry / 1-hour LRU cache).
-- **Static Hosting Build (`scripts/optimize-images.mjs`)**: Pre-converts local assets into optimized `.webp` files for zero-backend deployments on **Firebase Hosting** or **GitHub Pages**.
+- **7 Modular TypeScript Locales (`src/i18n/locales/*.ts`)**: English (`en`), Arabic (`ar`), German (`de`), Spanish (`es`), French (`fr`), Japanese (`ja`), and Chinese (`zh`) dynamically imported on demand so the initial bundle stays lightweight.
+- **True RTL Architecture**: Switching to Arabic sets `dir="rtl"`, mirrors directional icons and diagonal discount ribbons, applies `dir="auto"` on user content, isolates prices/ratings/OTP inputs in LTR (`unicode-bidi: isolate`), and formats Arabic numbers with Western digits (`ar-EG-u-nu-latn`).
 
 </details>
 
@@ -225,37 +211,55 @@ Click any section below to inspect how each subsystem is engineered under the ho
 
 ```text
 resto_qr_web/
-├── index.html                  # Single-page application markup (strict CSP, all routes & <dialog>s)
-├── firebase.json               # Production Firebase Hosting config (HSTS, CSP, framing & cache headers)
+├── next.config.ts              # Security headers, AVIF/WebP Sharp images & SSRF remotePatterns
+├── tsconfig.json               # Strict TypeScript config (noUnusedLocals, noUnusedParameters)
+├── postcss.config.mjs          # Tailwind CSS v4 PostCSS plugin
+├── eslint.config.mjs           # ESLint 9 + Next.js Core Web Vitals & TypeScript rules
+├── knip.json                   # Automated zero-dead-code & unused-dependency audit config
+├── package.json                # Dependencies & scripts (dev, build, start, lint, typecheck, audit:deadcode)
 ├── SECURITY_PLAN.md            # Top 20 Website Security Threats (2024–2026) & hardening audit report
-├── server.mjs                  # Hardened local dev server (port 5500) with SSRF-safe Sharp WebP proxy
-├── package.json                # npm scripts & Sharp dev dependency
-├── css/
-│   └── main.css                # Complete design system, Light/Dark themes, ribbons, RTL & responsive rules
-├── js/
-│   ├── vendor/                 # Self-hosted pinned libs (anime.umd.min.js, lottie_light.min.js, supabase.umd.js)
-│   ├── head-init.js            # Early theme/direction bootstrap (prevents FOUC)
-│   ├── i18n.js                 # 7-language dictionary & locale formatters
-│   ├── state.js                # Global runtime state & active route references
-│   ├── cache.js                # 2-tier Memory + localStorage TTL cache & layout prefs
-│   ├── supabase-client.js      # RPCs, Auth, Edge Functions, server clock & expiry helpers
-│   ├── error-reporter.js       # Structured error normalization & telemetry hook
-│   ├── analytics.js            # Batched analytics with pre-sync event cancellation
-│   ├── theme.js                # Dynamic per-restaurant menu theming & dark mode toggle
-│   ├── animations.js           # Anime.js v4 transitions, springs & dialog animations
-│   ├── app-state.js            # Lottie loading screen, error & maintenance states
-│   ├── favorites.js            # Restaurant & dish favorites synced with Supabase
-│   ├── cart.js                 # Order cart state, quantity controls & confirmation dialogs
-│   ├── home-about.js           # Home featured grid, About cards & live open/closed timers
-│   ├── directory.js            # Debounced restaurant search, sort & pagination
-│   ├── menu.js                 # Menu hydration, banners, offers, dish detail & reviews
-│   ├── auth.js                 # Login, Sign Up, Google OAuth, OTP & Profile management
-│   └── app.js                  # Hash router, header/mobile nav & app initialization
-├── scripts/
-│   └── optimize-images.mjs     # Static WebP build optimizer for Firebase / GitHub Pages
+├── public/
+│   ├── head-init.js            # Zero-FOUC theme & RTL bootstrap script
+│   └── assets/                 # Verified WebP images, SVG icons, flags & Lottie JSON
 ├── docs/
 │   └── screenshots/            # Captured desktop, modal, auth & mobile RTL screenshots
-└── assets/                     # Optimized WebP images, SVG icons & Lottie JSON
+└── src/
+    ├── app/
+    │   ├── layout.tsx          # Root layout, next/font/google, Providers, Header, Footer & Dialogs
+    │   ├── globals.css         # Tailwind CSS v4 @import + @theme inline design tokens
+    │   ├── error.tsx           # Global React error boundary + telemetry reporting
+    │   ├── page.tsx            # Home (Hero, Live Stats, Featured Restaurants)
+    │   ├── restaurants/        # Debounced searchable, sortable, paginated Directory
+    │   ├── menu/[restaurantId]/# Menu page (Custom Theme, Banners, Offers, Grid/List, Reviews, Map)
+    │   ├── dish/[restaurantId]/[itemId]/ # Deep-linkable Dish & Offer Detail page
+    │   ├── about/              # About Hero, 9 Feature Cards, 7-Lang/Device Card & Contacts
+    │   ├── cart/               # Order Cart, live tax summary & confirmation dialogs
+    │   ├── favorites/          # Synced Favorite Restaurants & Dishes tabs
+    │   ├── profile/            # Account Info, dirty-tracked form, Change Password & Delete Account
+    │   └── (auth)/             # login, signup, forgot-password, verify-code, reset-password,
+    │                           # password-changed, account-created, complete-profile
+    ├── components/
+    │   ├── layout/             # SiteHeader, SiteFooter, GlobalStateScreens, LottieLoader, HashRedirectBridge
+    │   ├── dialogs/            # Accessible BaseDialog + all global native <dialog> modals
+    │   ├── shared/             # RestaurantStatusBadge, FavoriteHeartButton, DiscountRibbon, QuantityControl, Pagination
+    │   ├── menu/               # BannerCarousel, DishCards (Grid & List), ReviewsSection
+    │   └── auth/               # PasswordInput
+    ├── providers/              # AppProviders, I18nProvider, ThemeProvider, AppStateProvider, AuthProvider, CartProvider, FavoritesProvider
+    ├── hooks/                  # useDebouncedValue
+    ├── i18n/                   # Locale registry + 7 lazy-loaded typed bundles (locales/{en,ar,de,es,fr,ja,zh}.ts)
+    ├── lib/
+    │   ├── constants/          # Preserved localStorage / sessionStorage keys
+    │   ├── supabase/           # client, clock, expiry, mappers, auth, restaurants, menu, favorites
+    │   ├── analytics.ts        # Batched tracker with navigator.locks & pre-sync cancellation
+    │   ├── animations.ts       # Anime.js v4 presets respecting prefers-reduced-motion
+    │   ├── cache.ts            # 2-tier Memory + localStorage TTL cache & LayoutPrefs
+    │   ├── enums.ts            # EventType enum mirroring public."Event-Type"
+    │   ├── error-reporter.ts   # RestoQRFetchError + Sentry-ready telemetry
+    │   ├── formatters.ts       # Currency, locale numbers, ratings, initials & discount %
+    │   └── url-safety.ts       # Protocol allowlist & UUID validation
+    ├── styles/
+    │   └── design-system.css   # Complete Light/Dark, RTL, ribbon, shimmer & responsive styling
+    └── types/                  # Strict TypeScript domain, auth, cart, favorites & RPC contracts
 ```
 
 ---
@@ -272,17 +276,29 @@ cd resto_qr_web
 npm install
 ```
 
-### 2. Run Locally (with Live Sharp WebP Optimization)
+### 2. Configure Environment Variables
+Copy `.env.example` to `.env.local` and set your Supabase project values:
 ```bash
-npm start
+NEXT_PUBLIC_SUPABASE_URL=https://<your-project>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<your-publishable-key>
 ```
-Open **`http://localhost:5500/`** in your browser.
 
-### 3. Pre-Optimize Images for Static Hosting (Firebase Hosting / GitHub Pages)
+### 3. Run in Development (Turbopack)
 ```bash
-npm run optimize:images
+npm run dev
 ```
-Then deploy the static root (`index.html`, `css/`, `js/`, `assets/`) directly to **Firebase Hosting**, **GitHub Pages**, **Cloudflare Pages**, or **Netlify**.
+Open **`http://localhost:3000/`** in your browser.
+
+### 4. Quality Gates & Production Build
+```bash
+npm run typecheck       # Strict TypeScript check (tsc --noEmit)
+npm run lint            # ESLint + Next.js Core Web Vitals
+npm run audit:deadcode  # Knip unused files, exports & dependencies check
+npm run build           # Optimized Next.js production build
+npm start               # Serve production build locally on port 3000
+```
+
+Deploy directly to **Vercel** or **Firebase App Hosting** for automatic edge caching, built-in `next/image` Sharp optimization, and full production HTTP security headers.
 
 ---
 

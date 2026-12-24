@@ -2,8 +2,8 @@ import { RestoQRFetchError } from "@/lib/error-reporter";
 import { computeIsRestaurantOpenNow, isTimestampExpired } from "@/lib/supabase/clock";
 import type { MenuBanner, MenuItem, Restaurant, RestaurantComment } from "@/types/domain";
 
-export const FALLBACK_RESTAURANT_IMAGE = "/assets/figma/hero.webp";
-export const FALLBACK_DISH_IMAGE = "/assets/figma/menu-spicy-miso-tonkotsu.webp";
+const FALLBACK_RESTAURANT_IMAGE = "/assets/figma/hero.webp";
+const FALLBACK_DISH_IMAGE = "/assets/figma/menu-spicy-miso-tonkotsu.webp";
 
 export function normalizeAssetUrl(rawUrl: string | null | undefined, fallback: string): string {
   if (typeof rawUrl !== "string") return fallback;
@@ -26,7 +26,7 @@ export function dedupeById<T extends { id: string }>(items: T[]): T[] {
   return result;
 }
 
-export function computeRatingFromComments(comments: Array<{ rating?: number | null }> | null | undefined): {
+function computeRatingFromComments(comments: Array<{ rating?: number | null }> | null | undefined): {
   rating: number | null;
   ratingCount: number;
 } {

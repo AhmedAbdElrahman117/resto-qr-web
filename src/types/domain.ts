@@ -48,7 +48,7 @@ export interface MenuCategory {
   itemsCount?: number;
 }
 
-export interface DishIngredient {
+interface DishIngredient {
   id: string;
   name: string;
 }

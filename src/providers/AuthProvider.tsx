@@ -13,7 +13,7 @@ import type {
   VerifyFlowMode
 } from "@/types/auth";
 
-export interface PendingGoogleProfile {
+interface PendingGoogleProfile {
   id: string;
   email: string;
   fullName: string;

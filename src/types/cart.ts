@@ -10,21 +10,3 @@ export interface CartItem {
   imageAlt: string;
   imagePosition?: string;
 }
-
-export interface CartPageCopy {
-  label: string;
-  href: string;
-  currency: string;
-  taxRate: number;
-  title: string;
-  filledDescription: string;
-  emptyDescription: string;
-  summaryTitle: string;
-  subtotalLabel: string;
-  taxLabel: string;
-  totalLabel: string;
-  clearLabel: string;
-  emptyTitle: string;
-  emptyMessage: string;
-  emptyActionLabel: string;
-}

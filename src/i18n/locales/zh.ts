@@ -361,7 +361,7 @@ const bundle: LocaleBundle = {
     verifyCodeBtn: "验证代码",
     didntReceiveCode: "没有收到验证码？",
     resendCodeBtn: "重新发送",
-    resendCodeIn: (seconds: string | number) => `${formatNumber(seconds)}秒后重新发送`,
+    resendCodeIn: (seconds: string | number) => `${seconds}秒后重新发送`,
     resetTitle: "设置新密码",
     resetSubtitle: "在下方设置并确认新密码以更新您的账号。",
     newPasswordLabel: "新密码",

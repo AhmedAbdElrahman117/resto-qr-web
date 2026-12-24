@@ -204,7 +204,7 @@ async function withFlushLock(fn: () => Promise<void>): Promise<void> {
   }
 }
 
-export async function flushAnalytics({ keepalive = false }: { keepalive?: boolean } = {}): Promise<void> {
+async function flushAnalytics({ keepalive = false }: { keepalive?: boolean } = {}): Promise<void> {
   if (!isBrowser() || isBotOrAutomated()) return;
   if (typeof navigator !== "undefined" && navigator.onLine === false) return;
 

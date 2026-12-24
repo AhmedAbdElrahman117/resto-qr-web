@@ -48,7 +48,7 @@ const loadedBundles: Partial<Record<Locale, LocaleBundle>> = {
   en: enBundle
 };
 
-export function normalizeLanguage(code: unknown): Locale | null {
+function normalizeLanguage(code: unknown): Locale | null {
   if (typeof code !== "string") return null;
   const primary = code.trim().toLowerCase().split(/[-_]/)[0];
   return (SUPPORTED_LANGUAGES as readonly string[]).includes(primary || "") ? (primary as Locale) : null;

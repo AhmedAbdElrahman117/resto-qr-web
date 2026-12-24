@@ -31,7 +31,7 @@ export function getSupabaseBrowserClient(): SupabaseClient {
   return browserClient;
 }
 
-export interface FetchJsonOptions {
+interface FetchJsonOptions {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
   body?: unknown;
   timeoutMs?: number;

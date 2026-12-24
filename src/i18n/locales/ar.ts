@@ -361,7 +361,7 @@ const bundle: LocaleBundle = {
     verifyCodeBtn: "تأكيد الرمز",
     didntReceiveCode: "لم يصلك الرمز؟",
     resendCodeBtn: "إعادة إرسال الرمز",
-    resendCodeIn: (seconds: string | number) => `إعادة الإرسال خلال ${formatNumber(seconds)} ث`,
+    resendCodeIn: (seconds: string | number) => `إعادة الإرسال خلال ${seconds} ث`,
     resetTitle: "تعيين كلمة مرور جديدة",
     resetSubtitle: "اختر كلمة مرور جديدة وأكّدها أدناه لتحديث حسابك.",
     newPasswordLabel: "كلمة المرور الجديدة",

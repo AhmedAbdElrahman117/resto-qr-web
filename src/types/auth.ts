@@ -8,11 +8,6 @@ export interface AuthUser {
   isGuest: boolean;
 }
 
-export interface GuestProfile {
-  id: string;
-  name: string;
-}
-
 export interface PendingReviewDraft {
   restaurantId: string;
   rating: number;

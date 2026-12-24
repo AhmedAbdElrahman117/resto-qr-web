@@ -164,7 +164,7 @@ export async function deleteUserAccount() {
   return invokeEdgeFunction("delete_user", {});
 }
 
-export interface CustomerRow {
+interface CustomerRow {
   id: string;
   email: string;
   phone: string;

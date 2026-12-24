@@ -1,9 +1,9 @@
 import { STORAGE_KEYS } from "@/lib/constants/storage-keys";
 import type { MenuBanner, MenuCategory, MenuUiState, MenuViewMode, RestaurantMenuBundle } from "@/types/domain";
 
-export const DEFAULT_TTL_MS = 10 * 60 * 1000; // 10 minutes
-export const PRICES_TTL_MS = 60 * 1000; // 1 minute
-export const FEATURED_RESTAURANTS_TTL_MS = 30 * 60 * 1000; // 30 minutes
+const DEFAULT_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const PRICES_TTL_MS = 60 * 1000; // 1 minute
+const FEATURED_RESTAURANTS_TTL_MS = 30 * 60 * 1000; // 30 minutes
 
 interface CacheEntry<T> {
   data: T;
@@ -11,7 +11,7 @@ interface CacheEntry<T> {
   expiresAt: number;
 }
 
-export interface RestaurantCacheEntry {
+interface RestaurantCacheEntry {
   cachedAt: number;
   expiresAt: number;
   lastAccessedAt: number;

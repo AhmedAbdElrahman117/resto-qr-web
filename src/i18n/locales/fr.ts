@@ -361,7 +361,7 @@ const bundle: LocaleBundle = {
     verifyCodeBtn: "Vérifier le code",
     didntReceiveCode: "Vous n'avez pas reçu le code ?",
     resendCodeBtn: "Renvoyer le code",
-    resendCodeIn: (seconds: string | number) => `Renvoyer dans ${formatNumber(seconds)}s`,
+    resendCodeIn: (seconds: string | number) => `Renvoyer dans ${seconds}s`,
     resetTitle: "Nouveau mot de passe",
     resetSubtitle: "Choisissez un nouveau mot de passe et confirmez-le ci-dessous pour mettre à jour votre compte.",
     newPasswordLabel: "Nouveau mot de passe",

@@ -31,7 +31,7 @@ interface TimetzParts {
   offsetMinutes: number;
 }
 
-export function parseTimetzParts(timetzStr: string | null | undefined): TimetzParts | null {
+function parseTimetzParts(timetzStr: string | null | undefined): TimetzParts | null {
   if (typeof timetzStr !== "string") return null;
   const match = timetzStr
     .trim()
@@ -107,7 +107,7 @@ export function getNextRestaurantHoursTransitionMs(
   return nowMs + Math.ceil(nextDeltaSecs * 1000);
 }
 
-export function formatRestaurantTime(
+function formatRestaurantTime(
   timetzStr: string | null | undefined,
   options: { hour12?: boolean; locale?: string } = {}
 ): string {

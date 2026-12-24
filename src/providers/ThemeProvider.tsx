@@ -5,7 +5,7 @@ import { STORAGE_KEYS } from "@/lib/constants/storage-keys";
 import { runAnime } from "@/lib/animations";
 import type { MenuTheme } from "@/types/domain";
 
-export type ThemeMode = "light" | "dark";
+type ThemeMode = "light" | "dark";
 
 interface ThemeContextValue {
   theme: ThemeMode;
@@ -21,7 +21,7 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 const loadedMenuThemeFonts = new Set<string>();
 
-export function parseFlutterHexColor(raw: unknown): string | null {
+function parseFlutterHexColor(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const value = raw.trim();
   if (!value) return null;

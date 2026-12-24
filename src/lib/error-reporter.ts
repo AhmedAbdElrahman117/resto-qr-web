@@ -1,4 +1,4 @@
-export interface FetchErrorOptions {
+interface FetchErrorOptions {
   code?: string;
   userMessage?: string;
   developerMessage?: string;
