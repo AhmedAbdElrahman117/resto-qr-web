@@ -1,23 +1,18 @@
-import { dirname } from "node:path";
-import { fileURLToPath } from "node:url";
-import { FlatCompat } from "@eslint/eslintrc";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-const compat = new FlatCompat({
-  baseDirectory: __dirname
-});
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
 
 const eslintConfig = [
-  ...compat.extends("next/core-web-vitals", "next/typescript"),
+  ...nextVitals,
+  ...nextTs,
   {
-    ignores: [".next/**", "node_modules/**"]
+    ignores: [".next/**", "out/**", "build/**", "next-env.d.ts", "node_modules/**"]
   },
   {
     rules: {
       "@next/next/no-img-element": "off",
-      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }]
+      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
+      // Allow standard SSR-safe client hydration and async loading state resets in useEffect
+      "react-hooks/set-state-in-effect": "off"
     }
   }
 ];

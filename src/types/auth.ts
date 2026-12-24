@@ -21,7 +21,7 @@ export interface AccountProvidersInfo {
   hasPassword: boolean;
 }
 
-export type LoginDialogReason = "review" | "favorite";
+type LoginDialogReason = "review" | "favorite";
 
 export interface AccountLoginDialogRequest {
   reason: LoginDialogReason;

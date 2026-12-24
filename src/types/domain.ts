@@ -53,7 +53,7 @@ interface DishIngredient {
   name: string;
 }
 
-export interface MenuItemDetails {
+interface MenuItemDetails {
   categoryLabel: string;
   prepTimeMinutes: { min: number; max: number };
   calories: number;

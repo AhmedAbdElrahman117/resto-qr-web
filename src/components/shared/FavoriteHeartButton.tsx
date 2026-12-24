@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { useFavorites } from "@/providers/FavoritesProvider";
 import { useI18n } from "@/providers/I18nProvider";
 import { animateHeartPop } from "@/lib/animations";

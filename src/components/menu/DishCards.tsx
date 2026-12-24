@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
 import { useI18n } from "@/providers/I18nProvider";
 import { useCart } from "@/providers/CartProvider";

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { reportError } from "@/lib/error-reporter";
 import { useI18n } from "@/providers/I18nProvider";
 

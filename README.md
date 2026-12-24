@@ -4,12 +4,12 @@
 
 **Every Local Menu, Easy to Browse.**
 
-A fast, full-featured, multi-language restaurant discovery & digital QR menu web application built with **Next.js 15 (App Router)**, **React 19**, **TypeScript (Strict)**, **Tailwind CSS v4**, **Supabase (PostgreSQL RPCs, Auth & Edge Functions)**, **Anime.js v4**, **Lottie Light**, and **Defense-in-Depth Security**.
+A fast, full-featured, multi-language restaurant discovery & digital QR menu web application built with **Next.js 16 (App Router + Turbopack)**, **React 19**, **TypeScript 7 (Strict)**, **Tailwind CSS v4**, **Supabase (PostgreSQL RPCs, Auth & Edge Functions)**, **Anime.js v4**, **Lottie Light**, and **Defense-in-Depth Security**.
 
-[![Next.js](https://img.shields.io/badge/Next.js_15-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](#)
-[![React](https://img.shields.io/badge/React_19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](#)
-[![TypeScript](https://img.shields.io/badge/TypeScript_5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](#)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](#)
+[![Next.js](https://img.shields.io/badge/Next.js_16.5-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](#)
+[![React](https://img.shields.io/badge/React_19.3-61DAFB?style=for-the-badge&logo=react&logoColor=black)](#)
+[![TypeScript](https://img.shields.io/badge/TypeScript_7.1-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](#)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_v4.3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](#)
 [![Supabase](https://img.shields.io/badge/Supabase_v2-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](#)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL_RPCs-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](#)
 [![Security](https://img.shields.io/badge/Security-Hardened_CSP_%2B_RLS-dc2626?style=for-the-badge)](#️-security--defense-in-depth)
@@ -54,9 +54,9 @@ RestoQR Web was audited and hardened against the **Top 20 Website Security Threa
 
 | Category | Technologies & Versions | Role in RestoQR |
 | :--- | :--- | :--- |
-| **Framework & Runtime** | **Next.js `15.5`** (App Router, Turbopack), **React `19.1`**, **Node.js `18+`** | Hybrid App Router architecture (16 routes), dynamic `/menu/[restaurantId]` & `/dish/[restaurantId]/[itemId]` deep-linking, and built-in Sharp image optimization. |
-| **Language & Quality Gates** | **TypeScript `5.8`** (`strict`, `noUnusedLocals`, `noUnusedParameters`, `noUncheckedIndexedAccess`), **ESLint `9`** (`eslint-config-next`), **Knip `5`** | End-to-end type safety across Supabase RPC contracts, 7 locale bundles, and automated zero-dead-code enforcement (`npm run audit:deadcode`). |
-| **Styling & Design System** | **Tailwind CSS `v4.1`** (`@tailwindcss/postcss`) + **CSS Custom Properties** (`src/app/globals.css`, `src/styles/design-system.css`) | `@theme inline` token binding for Light/Dark modes, dynamic per-restaurant menu theming, red discount ribbons, responsive breakpoints, and full RTL mirroring. |
+| **Framework & Runtime** | **Next.js `16.5.3`** (App Router, Turbopack), **React `19.3.1`**, **Node.js `20.9+`** | Hybrid App Router architecture (16 routes), dynamic `/menu/[restaurantId]` & `/dish/[restaurantId]/[itemId]` deep-linking, and built-in Sharp image optimization. |
+| **Language & Quality Gates** | **TypeScript `7.1.2`** (`@typescript/native` Go compiler, side-by-side with `@typescript/typescript6` for `typescript-eslint`), **ESLint `9`** (native `eslint-config-next` flat config), **Knip `6.58`** | End-to-end strict type safety across Supabase RPC contracts, 7 locale bundles, and automated zero-dead-code enforcement (`npm run audit:deadcode`). |
+| **Styling & Design System** | **Tailwind CSS `4.3.5`** (`@tailwindcss/postcss`) + **CSS Custom Properties** (`src/app/globals.css`, `src/styles/design-system.css`) | `@theme inline` token binding for Light/Dark modes, dynamic per-restaurant menu theming, red discount ribbons, responsive breakpoints, and full RTL mirroring. |
 | **Backend & Database** | **Supabase JS SDK `2.120.0`**, **PostgreSQL** (RPCs, Indexes, RLS, Column-Level Grants), **Supabase Auth**, **Supabase Edge Functions** (Deno/TS) | Single-call menu bundling (`get_restaurant_details`), paginated search/sort, Email & Google OAuth, and hardened serverless OTP/password/account endpoints. |
 | **Motion & Loading** | **Anime.js `4.3.6`**, **Lottie Web `5.13.0`** (`lottie_light`) | Spring-eased UI transitions, heart pop physics, dialog animations, and lifecycle-safe SVG vector loading (`public/assets/restoqr_loading.json`). |
 | **Typography & Icons** | **`next/font/google`** (`Red Hat Text`, `Instrument Sans`, `Red Hat Mono`, `Cairo`) + **Material Symbols Outlined** | Build-time self-hosted Google Fonts (zero FOUT/CLS), tabular monospace pricing/OTP digits, crisp Arabic typography, and vector icons. |
@@ -68,7 +68,7 @@ RestoQR Web was audited and hardened against the **Top 20 Website Security Threa
 
 ```mermaid
 flowchart LR
-    UI["Next.js 15 App Router (src/app + React 19)"] --> Providers["Context Providers (I18n, Theme, Auth, Cart, Favorites)"]
+    UI["Next.js 16 App Router (src/app + React 19)"] --> Providers["Context Providers (I18n, Theme, Auth, Cart, Favorites)"]
     Providers --> Cache["2-Tier Cache (Memory Map + localStorage TTL)"]
     Cache -->|Cache Hit| UI
     Cache -->|Cache Miss| Supa["Typed Supabase Services (src/lib/supabase/*)"]
@@ -151,7 +151,7 @@ Click any section below to inspect how each subsystem is engineered under the ho
 
 - **Scoped Theme Injection (`ThemeProvider`)**: Parses Flutter `#AARRGGBB` / `#RRGGBB` colors, dynamically loads custom Google Fonts, and injects scoped CSS variables onto `<main data-menu-themed="true">` so Tailwind utilities (`bg-brand`, `text-brand-strong`, etc.) inherit the restaurant's identity automatically and reset cleanly on route leave.
 - **Semantic Invariants**: Favorite hearts remain crimson, rating stars remain golden, and diagonal red corner discount ribbons (`DiscountRibbon`) stay high-contrast regardless of custom restaurant themes.
-- **Zero-FOUC Bootstrap (`public/head-init.js`)**: Applies saved Light/Dark theme and `lang`/`dir` before first paint with zero inline script execution.
+- **Zero-FOUC Bootstrap (`src/app/head-init.js/route.ts`)**: Statically prerendered TypeScript Route Handler serving `/head-init.js`, reusing `SUPPORTED_LANGUAGES` and `STORAGE_KEYS` to apply Light/Dark theme and `lang`/`dir` before first paint with zero inline script execution.
 - **Lifecycle-Safe `LottieLoader`**: Uses `lottie_light` + `structuredClone`, calls `resize()` + `goToAndPlay(0, true)` when shown, `pause()` when hidden, and `destroy()` on unmount.
 
 </details>
@@ -219,7 +219,6 @@ resto_qr_web/
 ├── package.json                # Dependencies & scripts (dev, build, start, lint, typecheck, audit:deadcode)
 ├── SECURITY_PLAN.md            # Top 20 Website Security Threats (2024–2026) & hardening audit report
 ├── public/
-│   ├── head-init.js            # Zero-FOUC theme & RTL bootstrap script
 │   └── assets/                 # Verified WebP images, SVG icons, flags & Lottie JSON
 ├── docs/
 │   └── screenshots/            # Captured desktop, modal, auth & mobile RTL screenshots
@@ -227,6 +226,7 @@ resto_qr_web/
     ├── app/
     │   ├── layout.tsx          # Root layout, next/font/google, Providers, Header, Footer & Dialogs
     │   ├── globals.css         # Tailwind CSS v4 @import + @theme inline design tokens
+    │   ├── head-init.js/route.ts # Static TypeScript Route Handler serving zero-FOUC /head-init.js
     │   ├── error.tsx           # Global React error boundary + telemetry reporting
     │   ├── page.tsx            # Home (Hero, Live Stats, Featured Restaurants)
     │   ├── restaurants/        # Debounced searchable, sortable, paginated Directory
@@ -267,7 +267,7 @@ resto_qr_web/
 ## 🚀 Getting Started
 
 ### Prerequisites
-- [Node.js](https://nodejs.org/) **v18+**
+- [Node.js](https://nodejs.org/) **v20.9+**
 
 ### 1. Clone & Install
 ```bash

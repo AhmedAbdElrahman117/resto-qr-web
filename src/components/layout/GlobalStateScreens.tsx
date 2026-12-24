@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { useAppState } from "@/providers/AppStateProvider";
 import { useI18n } from "@/providers/I18nProvider";
 import { LottieLoader } from "@/components/layout/LottieLoader";

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import type { AnimationItem } from "lottie-web";
 import loadingAnimationData from "../../../public/assets/restoqr_loading.json";
 
@@ -12,7 +12,6 @@ export function LottieLoader({ visible }: LottieLoaderProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const animRef = useRef<AnimationItem | null>(null);
   const visibleRef = useRef(visible);
-  visibleRef.current = visible;
 
   useEffect(() => {
     let cancelled = false;
@@ -54,6 +53,7 @@ export function LottieLoader({ visible }: LottieLoaderProps) {
   }, []);
 
   useEffect(() => {
+    visibleRef.current = visible;
     const anim = animRef.current;
     if (!anim) return;
     const prefersReducedMotion =

@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 
 interface DiscountRibbonProps {
   percent: number | null;

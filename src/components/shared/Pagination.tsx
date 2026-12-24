@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { useI18n } from "@/providers/I18nProvider";
 import { formatNumber } from "@/lib/formatters";
 

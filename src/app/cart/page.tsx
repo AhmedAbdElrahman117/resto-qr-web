@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { CART_DEFAULTS } from "@/i18n";
 import { useI18n } from "@/providers/I18nProvider";

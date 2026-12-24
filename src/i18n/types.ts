@@ -9,7 +9,7 @@ export interface LanguageMeta {
   locale: string;
 }
 
-export interface PageTranslations {
+interface PageTranslations {
   pageTitle: string;
   pageDescription: string;
   brand: {

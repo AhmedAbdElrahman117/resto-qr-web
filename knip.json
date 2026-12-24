@@ -1,9 +1,9 @@
 {
-  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
     "src/app/**/{page,layout,loading,error,not-found,template,default,route}.{ts,tsx}",
     "src/i18n/locales/*.ts"
   ],
   "project": ["src/**/*.{ts,tsx}"],
-  "ignoreDependencies": ["sharp", "tailwindcss", "eslint", "eslint-config-next", "@eslint/eslintrc", "postcss"]
+  "ignoreDependencies": ["sharp", "tailwindcss"]
 }

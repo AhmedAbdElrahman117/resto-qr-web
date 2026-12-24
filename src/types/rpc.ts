@@ -6,7 +6,7 @@ export interface PaginatedResult<T> {
   totalPages: number;
 }
 
-export interface RpcErrorDetail {
+interface RpcErrorDetail {
   code: string;
   user_message?: string;
   developer_message?: string;
